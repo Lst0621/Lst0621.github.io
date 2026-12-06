@@ -48,6 +48,7 @@ export const sections: Section[] = [
   {
     title: "Widgets",
     pages: [
+      { name: "Tab Launcher", url: "article/tab_launcher.html" },
       { name: "Fractal tree", url: "article/tree.html" },
       { name: "Fractal Tree (C++/WASM)", url: "article/tree_cpp.html" },
       { name: "Number of Scoring Sequences", url: "article/number_of_sequences.html" },

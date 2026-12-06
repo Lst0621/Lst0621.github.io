@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Tab Launcher</title>
+  <link rel="icon" href="../img/flame1.png">
+  <link rel="stylesheet" href="../resource/solarized_light.css">
+  <link rel="stylesheet" href="../css/tab_launcher.css">
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9BLVHLETMC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'G-9BLVHLETMC');
+  </script>
+  <script type="module" src="../assets/js/page/tab_launcher.js"></script>
+</head>
+<body class="solarized">
+  <main class="page-width">
+    <div class="intro">
+      <h1>Tab Launcher</h1>
+      <p>Open the same prompt or search in multiple tabs.</p>
+    </div>
+
+    <form id="launcher-form">
+      <div class="panel text-panel">
+        <label class="panel-title" for="launcher-text">Your text</label>
+        <textarea id="launcher-text" rows="4" placeholder="Type or paste your text here" required></textarea>
+      </div>
+
+      <div class="destination-groups">
+        <fieldset class="panel" aria-labelledby="llm-heading">
+          <div class="group-heading">
+            <h2 class="panel-title" id="llm-heading">LLM</h2>
+            <button type="button" class="group-toggle">Deselect all</button>
+          </div>
+          <label class="destination">
+            ChatGPT
+            <input type="checkbox" name="destination" value="https://chatgpt.com/?q=" checked>
+          </label>
+          <label class="destination">
+            Claude
+            <input type="checkbox" name="destination" value="https://claude.ai/new?q=" checked>
+          </label>
+        </fieldset>
+
+        <fieldset class="panel" aria-labelledby="search-heading">
+          <div class="group-heading">
+            <h2 class="panel-title" id="search-heading">Search engines</h2>
+            <button type="button" class="group-toggle">Deselect all</button>
+          </div>
+          <label class="destination">
+            Google
+            <input type="checkbox" name="destination" value="https://www.google.com/search?q=" checked>
+          </label>
+          <label class="destination">
+            Bing
+            <input type="checkbox" name="destination" value="https://www.bing.com/search?q=" checked>
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="panel prefix-panel">
+        <label class="panel-title" for="custom-prefixes">Custom URL prefixes</label>
+        <p id="prefix-hint">Enter one URL per line. Your text is appended to each prefix.</p>
+        <textarea id="custom-prefixes" rows="2" placeholder="https://duckduckgo.com/?q="
+          spellcheck="false" autocapitalize="off" aria-describedby="prefix-hint"></textarea>
+      </div>
+
+      <div class="actions">
+        <button id="open-tabs" class="primary-button" type="submit"
+          aria-keyshortcuts="Control+Enter Meta+Enter">Open 4 tabs</button>
+        <span class="shortcut"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
+      </div>
+
+      <p id="launcher-status" class="status" role="status"></p>
+      <div id="blocked-tabs" class="blocked-tabs" hidden>
+        <p>Allow pop-ups for this site to open the remaining tabs together, or open them one at a time below.</p>
+        <ul id="blocked-links" class="blocked-links" aria-label="Remaining tabs"></ul>
+      </div>
+      <noscript><p>Enable JavaScript to open multiple tabs.</p></noscript>
+    </form>
+
+    <details class="popup-help">
+      <summary>How to allow pop-ups in Chrome</summary>
+      <ol>
+        <li>Paste <code>chrome://settings/content/popups</code> into Chrome’s address bar.</li>
+        <li>Under <strong>Allowed to send pop-ups and use redirects</strong>, click <strong>Add</strong>.</li>
+        <li>Enter <code id="launcher-origin">http://localhost:8000</code> and click <strong>Add</strong>.</li>
+        <li>Return here and open the remaining tabs.</li>
+      </ol>
+    </details>
+  </main>
+</body>
+</html>

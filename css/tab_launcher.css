@@ -1,0 +1,252 @@
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+}
+
+.page-width {
+  width: min(100% - 2rem, 49rem);
+  margin-inline: auto;
+}
+
+main {
+  padding-block: clamp(2rem, 6vw, 3.5rem) 2.5rem;
+}
+
+.intro {
+  margin-bottom: 1.6rem;
+}
+
+h1 {
+  margin: 0 0 .3rem;
+  font-size: clamp(2.35rem, 6vw, 3.5rem);
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+
+.intro p,
+#prefix-hint {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+form {
+  display: grid;
+  gap: .9rem;
+}
+
+.solarized .panel {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 1.1rem;
+}
+
+.panel-title {
+  display: block;
+  margin-bottom: .55rem;
+  font-weight: 700;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+}
+
+:where(a, textarea, input, button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.destination-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+
+.group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: .6rem;
+}
+
+.group-heading .panel-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.solarized .group-toggle {
+  padding: .25rem .55rem;
+  font-size: .875rem;
+}
+
+.destination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  min-height: 2.65rem;
+  padding: .35rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--bg);
+  font-size: .9375rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.destination + .destination {
+  margin-top: .45rem;
+}
+
+.destination:hover {
+  border-color: var(--accent);
+}
+
+.destination input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.prefix-panel .panel-title {
+  margin-bottom: .2rem;
+}
+
+#prefix-hint {
+  margin-bottom: .6rem;
+  font-size: .875rem;
+}
+
+#custom-prefixes {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  margin-top: .3rem;
+}
+
+.solarized .primary-button {
+  min-width: 9.5rem;
+  padding: .75rem 1.25rem;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.solarized .primary-button:hover {
+  border-color: var(--muted);
+  background: var(--muted);
+}
+
+.shortcut {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+kbd {
+  padding: .1rem .3rem;
+  border: 1px solid var(--border);
+  border-radius: .25rem;
+  background: var(--buttonBg);
+  font: inherit;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.status:empty {
+  position: absolute;
+}
+
+.blocked-tabs {
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.blocked-tabs p {
+  margin: 0 0 .5rem;
+  line-height: 1.5;
+}
+
+.blocked-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solarized .blocked-links a {
+  display: inline-block;
+  padding: .3rem .6rem;
+  border-radius: .4rem;
+  background: var(--buttonBg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.popup-help {
+  margin-top: 1.25rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--border);
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.popup-help summary {
+  width: fit-content;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.popup-help ol {
+  margin: .55rem 0 0;
+  padding-inline-start: 1.5rem;
+}
+
+.popup-help code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 33rem) {
+  .destination-groups {
+    grid-template-columns: 1fr;
+  }
+}
