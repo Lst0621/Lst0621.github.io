@@ -1,4 +1,5 @@
-import { Dataset, Point, Place, terrainLayers, layerVisible, distance, placeName } from "./map";
+import { Dataset, Point, Place, distance, placeName } from "./map";
+import { draw, mountTerrain } from "./terrain";
 import { Route } from "./route";
 import { Leg } from "./routing";
 
@@ -16,16 +17,6 @@ interface Drag {
     place?: Point;
 }
 
-const svgNS = "http://www.w3.org/2000/svg";
-
-function draw(parent: SVGElement, tag: string, attrs: Record<string, string | number>, text?: string) {
-    const node = document.createElementNS(svgNS, tag);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-    if (text !== undefined) node.textContent = text;
-    parent.append(node);
-    return node;
-}
-
 function line(parent: SVGElement, points: Point[], style: string) {
     return draw(parent, "polyline", {
         class: style, points: points.join(" "), "vector-effect": "non-scaling-stroke"
@@ -35,7 +26,7 @@ function line(parent: SVGElement, points: Point[], style: string) {
 export class Atlas {
     private svg = document.querySelector<SVGSVGElement>("#map")!;
     private terrain = this.svg.querySelector<SVGGElement>("#terrain")!;
-    private updateTerrain: () => void;
+    private updateTerrain: ReturnType<typeof mountTerrain>;
     private regions = this.svg.querySelector<SVGGElement>("#regions")!;
     private trails = this.svg.querySelector<SVGGElement>("#trails")!;
     private path = this.svg.querySelector<SVGGElement>("#path")!;
@@ -54,7 +45,7 @@ export class Atlas {
     constructor(private map: Dataset, lines: Point[][], initial: Route, private callbacks: Callbacks) {
         this.route = initial;
         const [width, height] = map.size;
-        this.updateTerrain = this.setupTerrain();
+        this.updateTerrain = mountTerrain(this.terrain, map, this.callbacks.error);
         for (const points of lines) {
             line(this.trails, points, "road-edge");
             line(this.trails, points, "road");
@@ -80,52 +71,6 @@ export class Atlas {
         this.show(initial);
     }
 
-    private setupTerrain() {
-        const tiles = terrainLayers(this.map).map(layer => {
-            const [x, y] = layer.at ?? [0, 0];
-            const [width, height] = layer.size ?? this.map.size;
-            const image = draw(this.terrain, "image", {
-                transform: `translate(${x},${y})`, width, height, preserveAspectRatio: "none", opacity: 0
-            });
-            // Blend just the interior edges. The outer coastline stays crisp to the map boundary.
-            const fade = layer.feather;
-            if (fade) {
-                const gradient = (direction: string, start: number, size: number, limit: number) => {
-                    const from = start > 0 ? `transparent, black ${fade}px` : "black";
-                    const to = start + size < limit ? `black calc(100% - ${fade}px), transparent` : "black";
-                    return `linear-gradient(to ${direction}, ${from}, ${to})`;
-                };
-                image.style.maskImage = gradient("right", x, width, this.map.size[0]) + ", " +
-                    gradient("bottom", y, height, this.map.size[1]);
-            }
-            let ready = false;
-            let visible = false;
-            image.addEventListener("load", () => {
-                ready = true;
-                if (visible) image.setAttribute("opacity", "1");
-            });
-            image.addEventListener("error", () => {
-                image.remove();
-                if (!layer.minZoom) this.callbacks.error("Map artwork failed to load.");
-            });
-            return (zoom: number, topLeft: Point, bottomRight: Point) => {
-                // Keep loaded tiles in place when panning back across a seam.
-                if (!image.hasAttribute("href")) {
-                    if (!layerVisible(layer, zoom, topLeft, bottomRight)) return;
-                    image.setAttribute("href", layer.src);
-                }
-                const show = zoom >= (layer.minZoom ?? 0);
-                if (visible !== show && ready) image.setAttribute("opacity", show ? "1" : "0");
-                visible = show;
-            };
-        });
-        return () => {
-            const topLeft = this.project([0, 0]);
-            const bottomRight = this.project([this.width, this.height]);
-            for (const update of tiles) update(this.scale / this.overview, topLeft, bottomRight);
-        };
-    }
-
     get tolerance() { return 18 / this.scale; }
 
     private get overview() {
@@ -144,7 +89,7 @@ export class Atlas {
             Math.max(Math.min(span / 2, limit / 2), Math.min(n, limit - span / 2));
         this.center = [bound(this.center[0], this.width / this.scale, w),
             bound(this.center[1], this.height / this.scale, h)];
-        this.updateTerrain();
+        this.updateTerrain(this.scale / this.overview, this.project([0, 0]), this.project([this.width, this.height]));
         const transform = `translate(${this.width / 2} ${this.height / 2}) scale(${this.scale}) translate(${-this.center[0]} ${-this.center[1]})`;
         for (const layer of [this.terrain, this.regions, this.trails, this.path, this.places, this.markers]) {
             layer.setAttribute("transform", transform);

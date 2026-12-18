@@ -1,3 +1,6 @@
 [
-  {"id": "middle-earth", "name": "Middle-earth", "path": "middle-earth/map.json"}
+  {"id": "middle-earth", "name": "Middle-earth", "path": "middle-earth/map.json"},
+  {"id": "nanjing", "name": "Nanjing", "path": "nanjing/map.json", "terrainOnly": true},
+  {"id": "hangzhou", "name": "Hangzhou", "path": "hangzhou/map.json", "terrainOnly": true},
+  {"id": "bay-area", "name": "Bay Area", "path": "bay-area/map.json", "terrainOnly": true}
 ]

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Atlas · Illustrated Maps</title>
+    <link rel="icon" href="../img/flame1.png">
+    <link rel="stylesheet" href="../css/atlas.css">
+    <script type="module" src="/assets/js/page/atlas.js"></script>
+</head>
+<body class="solarized">
+<header>
+    <h1><a href="../index.html" title="Site home">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="16"/><path d="M6 22h32M22 6q-16 16 0 32q16-16 0-32M10 12q12 6 24 0M10 32q12-6 24 0"/>
+            <path d="M36 6a21 21 0 0 1-29 30M22 42h12M22 42h-7M25 42v-1" stroke="var(--accent2)"/>
+        </svg>Atlas
+    </a></h1>
+    <button id="about" title="About the atlas" aria-label="About the atlas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+    </button>
+</header>
+<nav aria-label="Maps" id="maps"></nav>
+<div class="option">
+    <label><input type="checkbox" id="names" checked>Labels</label>
+    <button id="add-track" hidden title="Import a Strava route, activity or GPX file">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h9a4 4 0 0 0 0-8h-6a2 2 0 0 1 0-4h2m6-4v6m-3-3h6"/><circle cx="5" cy="18" r="2.5"/></svg>Track
+    </button>
+</div>
+<main>
+    <div id="sheet-name" aria-hidden="true"></div>
+    <svg id="map" role="img" aria-label="Illustrated terrain" tabindex="0" aria-describedby="gestures">
+        <defs>
+            <pattern id="waves" width="475" height="475" patternUnits="userSpaceOnUse">
+                <rect width="475" height="475" fill="#20a39c"/>
+                <image href="../resource/route_maps/ripples.webp" width="475" height="475" opacity=".75"/>
+            </pattern>
+            <path id="lakes" fill-rule="evenodd" clip-rule="evenodd"/>
+            <path id="banks" fill="none"/>
+        </defs>
+        <g id="sheet">
+            <g id="terrain"></g>
+            <g id="water">
+                <use href="#banks" stroke="#ffe6ac" stroke-width="1.6" opacity=".7"/>
+                <use href="#lakes" fill="url(#waves)"/>
+                <use href="#banks" stroke="#423822" stroke-width=".33"/>
+            </g>
+            <svg id="track" overflow="hidden">
+                <path id="track-halo" vector-effect="non-scaling-stroke"/>
+                <path id="track-line" vector-effect="non-scaling-stroke"/>
+            </svg>
+        </g>
+        <g id="regions"></g>
+    </svg>
+    <svg id="compass" viewBox="-44 -58 88 102" aria-hidden="true">
+        <text y="-42" text-anchor="middle">N</text>
+        <circle r="27"/><circle r="30"/>
+        <path d="M-23-23 0-7 23-23 7 0 23 23 0 7-23 23-7 0Z"/>
+        <path d="M0-39 7-7 39 0 7 7 0 39-7 7-39 0-7-7Z"/>
+        <path fill="currentColor" d="M0-39V0l7-7ZM39 0H0l7 7ZM0 39V0l-7 7ZM-39 0H0l-7-7Z"/>
+        <circle r="3"/>
+    </svg>
+    <div class="controls" aria-label="Map view" role="group">
+        <button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        </button>
+        <button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+        </button>
+        <button id="fit" aria-label="Fit whole map" title="Fit whole map (0)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="4"/></svg>
+        </button>
+        <button id="expand" aria-label="Expand map" title="Expand map" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6m0 6 6-6"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4m0 6 6-6M4 14h6v6m0-6-6 6"/></svg>
+        </button>
+    </div>
+    <span id="magnification"></span>
+    <div class="credits" hidden>
+        <a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+    </div>
+    <div id="track-info" hidden>
+        <button id="find-track" title="Fit track" aria-label="Fit track"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+        <span id="track-name"></span>
+        <button id="remove-track" title="Remove track" aria-label="Remove track">×</button>
+    </div>
+    <div id="status" role="status">Loading maps…</div>
+</main>
+<dialog id="import" aria-labelledby="import-heading">
+    <form method="dialog"><button class="dismiss" aria-label="Close">×</button></form>
+    <h2 id="import-heading">Add a track</h2>
+    <p id="selection"></p>
+    <form id="strava-form" autocomplete="off">
+        <label for="strava-url">Strava route or activity</label>
+        <input id="strava-url" type="text" inputmode="url" placeholder="https://www.strava.com/…" required spellcheck="false" autocapitalize="off" autofocus>
+        <div id="strava-links" hidden>
+            <a id="view-strava" target="_blank" rel="noreferrer">View on Strava ↗</a>
+            <a id="get-gpx" target="_blank" rel="noreferrer">Export GPX ↗</a>
+            <a id="save-route" target="_blank" rel="noreferrer">Open route embed ↗</a>
+        </div>
+        <details id="auth">
+            <summary>Strava API access</summary>
+            <p>Use a temporary read token. For activities, use your own token with activity:read permission. Atlas sends the token only to Strava and never saves it.</p>
+            <input id="strava-token" type="password" aria-label="Strava access token" placeholder="Access token" autocomplete="off">
+        </details>
+        <button class="primary" id="load-track">Load track</button>
+    </form>
+    <div class="separator">or</div>
+    <label class="choose-file">
+        <input type="file" id="track-file" accept=".gpx,.html,.htm">
+        Choose GPX or saved route
+    </label>
+    <p class="hint">Drop a GPX file or a saved Strava route embed (.html) here. Files stay in your browser.</p>
+    <div id="import-status" role="status"></div>
+</dialog>
+<dialog id="about-atlas" aria-labelledby="about-heading">
+    <h2 id="about-heading">About the atlas</h2>
+    <p id="gestures">Drag to pan. Pinch, scroll or double-click to zoom. With the map focused, use the arrow keys to pan, + and − to zoom, and 0 to fit the whole map.</p>
+    <p>On the three real maps, shorelines and imported GPS tracks use the same longitude and latitude grid. Mountains and forests are illustrated. Middle-earth has no real-world coordinates.</p>
+    <p>Water polygons come from <a href="https://openfreemap.org/">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under the ODbL. The data have finite resolution.</p>
+    <p>The illustrations follow relief sketches based on
+        <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>.
+        Elevation data courtesy of the U.S. Geological Survey.
+        <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Data credits</a>
+    </p>
+    <form method="dialog"><button>Close</button></form>
+</dialog>
+</body>
+</html>

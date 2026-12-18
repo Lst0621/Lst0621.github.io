@@ -1,0 +1,24 @@
+{
+  "id": "nanjing",
+  "size": [1448, 1086],
+  "bounds": [118.594, 31.936, 118.998, 32.193],
+  "water": "water.geojson",
+  "waterPreview": "water.svg",
+  "maxZoom": 10,
+  "layers": [
+    {"src":"nanjing.webp"},
+    {"src":"purple-mountain.webp","at":[369,157],"size":[800,600],"minZoom":1.75,"feather":67}
+  ],
+  "regions": [
+    {"name":"Nanjing","at":[626,591],"large":true},
+    {"name":"Purple Mountain","at":[962,379],"angle":-6},
+    {"name":"Yangtze River","at":[385,514],"water":true,"angle":-52,"large":true},
+    {"name":"Xuanwu Lake","at":[717,497],"water":true,"angle":27},
+    {"name":"Laoshan","at":[193,191],"angle":-20},
+    {"name":"Qixia Mountain","at":[1216,180],"angle":-11},
+    {"name":"Qinhuai River","at":[676,747],"water":true,"angle":-10},
+    {"name":"Jiangxin Island","at":[369,636],"angle":-62,"minor":true},
+    {"name":"Pukou","at":[308,293],"minor":true},
+    {"name":"Jiangning","at":[800,933],"minor":true}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "bay-area",
+  "size": [1448, 1086],
+  "bounds": [-122.84, 37.11, -121.36, 37.99],
+  "water": "water.geojson",
+  "waterPreview": "water.svg",
+  "maxZoom": 10,
+  "layers": [
+    {"src":"bay-area.webp"},
+    {"src":"peninsula.webp","at":[0,0],"size":[678,762],"minZoom":1.75,"feather":67},
+    {"src":"diablo.webp","at":[580,0],"size":[740,555],"minZoom":1.75,"feather":67},
+    {"src":"santa-clara.webp","at":[450,464],"size":[830,622],"minZoom":1.75,"feather":67}
+  ],
+  "regions": [
+    {"name":"San Francisco","at":[410,266]},
+    {"name":"San Jose","at":[932,812]},
+    {"name":"Half Moon Bay","at":[357,650],"angle":-4},
+    {"name":"Mount Diablo","at":[910,133],"angle":-9},
+    {"name":"Pacific Ocean","at":[121,857],"angle":-78,"water":true,"large":true},
+    {"name":"San Francisco Bay","at":[565,414],"angle":52,"water":true},
+    {"name":"Santa Cruz Mountains","at":[597,877],"angle":36},
+    {"name":"Diablo Range","at":[1174,634],"angle":35,"large":true},
+    {"name":"Oakland","at":[557,229],"minor":true},
+    {"name":"Golden Gate","at":[349,218],"minor":true,"water":true},
+    {"name":"San Mateo","at":[506,523],"minor":true},
+    {"name":"Palo Alto","at":[683,680],"minor":true},
+    {"name":"East Bay Hills","at":[710,245],"angle":50,"minor":true},
+    {"name":"Santa Clara Valley","at":[932,898],"minor":true,"angle":27}
+  ]
+}

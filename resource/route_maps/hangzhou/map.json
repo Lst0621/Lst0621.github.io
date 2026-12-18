@@ -1,0 +1,23 @@
+{
+  "id": "hangzhou",
+  "size": [1448, 1086],
+  "bounds": [120.027, 30.163, 120.311, 30.347],
+  "water": "water.geojson",
+  "waterPreview": "water.svg",
+  "maxZoom": 10,
+  "layers": [
+    {"src":"hangzhou.webp"},
+    {"src":"west-lake.webp","at":[151,220],"size":[792,594],"minZoom":1.75,"feather":67}
+  ],
+  "regions": [
+    {"name":"Hangzhou","at":[752,330],"large":true},
+    {"name":"West Lake","at":[589,591],"water":true,"angle":-11},
+    {"name":"Qiantang River","at":[970,624],"angle":-54,"water":true,"large":true},
+    {"name":"Xixi Wetland","at":[166,460],"angle":-15,"water":true},
+    {"name":"Longjing","at":[364,715],"angle":-16},
+    {"name":"Binjiang","at":[976,853],"angle":-7},
+    {"name":"Wushan Hill","at":[686,649],"minor":true},
+    {"name":"Xiaoshan","at":[1197,953],"minor":true},
+    {"name":"Lingyin","at":[384,616],"minor":true,"angle":-18}
+  ]
+}
