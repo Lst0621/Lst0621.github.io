@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Kuibu · Hiking route planner</title>
+    <link rel="icon" href="../img/flame1.png">
+    <link rel="stylesheet" href="../css/route_planner.css">
+    <script type="module" src="/assets/js/page/route_planner.js"></script>
+</head>
+<body class="solarized">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="help-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.8 1.1-2 1.7-2 2.6M12 17h.01"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m3 21 5-1 12-12q2-2 0-4t-4 0L4 16zM14 6l4 4M4 16l4 4"/></symbol>
+    <symbol id="undo-icon" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6m-6-6h12q6 0 6 6 0 4-5 4h-3"/></symbol>
+    <symbol id="trail" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M7.6 17h10a3 3 0 0 0 0-6H7a2.5 2.5 0 0 1 0-5h9.4"/></symbol>
+    <symbol id="direct" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path stroke-dasharray="2 3" d="m7 16 10-9"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M7 20V4l-4 4m4-4 4 4m6-4v16l-4-4m4 4 4-4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="grip" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5h.01M8 12h.01M8 19h.01M16 5h.01M16 12h.01M16 19h.01"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M4 6h16m-14 0 1 15h10l1-15m-9 0V3h6v3m-5 4v7m4-7v7"/></symbol>
+    <symbol id="hike" viewBox="0 0 24 24"><circle cx="14.5" cy="4" r="1.7"/><path d="M6 22l4-7 2-7 4 4h4m-10 3 5 2v5M8.5 7 6 8l-1 5 2 .5zm10 3-1 12"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="focus" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="layers-icon" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+</svg>
+<header>
+    <a class="brand" href="../index.html" title="Site home">
+        <svg viewBox="0 0 60 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M2 33 17 13l6 7L34 5l23 28M12 33 34 5l-1 12 10 16M16 33h41M10 23l6-2 1-8m9 10 6-4 7 3m-6-5-8 16m13-15 7-2 3 6"/>
+            <circle cx="19" cy="6" r="3.6" fill="var(--accent2)" stroke="none"/>
+        </svg>Kuibu
+    </a>
+    <div class="world"><svg><use href="#map-icon"/></svg><span id="map-name"></span><select hidden id="maps" aria-label="Map"></select></div>
+    <nav aria-label="Route files">
+        <button id="help" class="icon" aria-label="Planner help" title="Planner help"><svg><use href="#help-icon"/></svg></button>
+        <button id="import" class="file" aria-label="Import route JSON"><svg><use href="#upload"/></svg><span>Import</span></button>
+        <input type="file" accept=".json,application/json" hidden id="file">
+        <button id="export" class="file" aria-label="Export route JSON"><svg><use href="#download"/></svg>Export<span> JSON</span></button>
+    </nav>
+</header>
+<main>
+    <aside aria-label="Route planner">
+        <button id="collapse" aria-label="Collapse planner" aria-expanded="true"><svg><use href="#chevron"/></svg></button>
+        <div class="intro">
+            <div class="row">
+                <div class="eyebrow">Route planner</div>
+                <div class="tools">
+                    <button id="undo" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg><use href="#undo-icon"/></svg></button>
+                    <button id="redo" class="icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg><use href="#undo-icon"/></svg></button>
+                </div>
+            </div>
+            <h1><button id="rename" title="Rename route"><span id="name"></span><svg><use href="#edit"/></svg></button></h1>
+            <input hidden id="new-name" aria-label="Route name" maxlength="100">
+            <dl aria-label="Estimated hiking statistics" aria-live="polite">
+                <div><dt><svg><use href="#trail"/></svg>Distance</dt><dd id="distance"></dd></div>
+                <div><dt><svg><use href="#clock"/></svg>Walk time</dt><dd id="time"></dd></div>
+                <div><dt><svg><use href="#sun"/></svg>Hiking days</dt><dd id="days"></dd></div>
+            </dl>
+        </div>
+        <section id="editor">
+            <div id="archived" hidden>These trails have changed. You’re viewing the saved path. <button id="recalculate">Recalculate</button> or <button id="load-current"></button></div>
+            <div class="modes" role="group" aria-label="Routing for new waypoints">
+                <button id="follow" aria-pressed="true"><svg><use href="#trail"/></svg>Follow trails</button>
+                <button id="manual" aria-pressed="false"><svg><use href="#direct"/></svg>Manual</button>
+            </div>
+            <div class="row stops-title">
+                <h2>Waypoints<span id="count"></span></h2>
+                <button id="reverse" title="Reverse waypoint order"><svg><use href="#swap"/></svg>Reverse</button>
+            </div>
+            <ol id="stops" aria-label="Waypoints"></ol>
+            <p id="empty" hidden>Pick a starting point on the map or search for a place.</p>
+            <button id="add"><svg><use href="#plus"/></svg>Add waypoint</button>
+        </section>
+        <footer>
+            <button id="settings" title="Hiking settings"><svg><use href="#hike"/></svg>Hiking<span id="pace"></span><svg><use href="#sliders"/></svg></button>
+            <div class="row">
+                <button id="reset"><svg><use href="#undo-icon"/></svg>Load example</button>
+                <button id="clear"><svg><use href="#trash"/></svg>Clear route</button>
+            </div>
+        </footer>
+    </aside>
+    <section class="atlas" aria-label="Interactive hiking map">
+        <svg id="map" aria-label="Click to add waypoints. Drag the line to insert a waypoint." tabindex="0" role="application">
+            <g id="terrain"></g>
+            <g id="regions"></g>
+            <g id="trails"></g>
+            <g id="path"></g>
+            <g id="places"></g>
+            <g id="markers"></g>
+        </svg>
+        <div id="finder" class="floating">
+            <label><svg><use href="#search-icon"/></svg><input id="search" type="search" placeholder="Search places…" aria-label="Find and add a place" autocomplete="off"></label>
+            <div id="results" hidden></div>
+        </div>
+        <svg class="compass" viewBox="-40 -53 80 94" aria-hidden="true">
+            <text y="-39" text-anchor="middle">N</text>
+            <circle r="28"/><circle r="25" stroke-width=".65"/>
+            <path class="spokes" d="M-22-22 0-8 22-22 8 0 22 22 0 8-22 22-8 0Z"/>
+            <path class="spokes" d="M0-36 6-6 36 0 6 6 0 36-6 6-36 0-6-6Z"/>
+            <path fill="currentColor" d="M0-36 6-6 0 0-6-6-36 0H0L-6 6 0 36V0L6 6 36 0H0Z"/>
+            <circle r="3" fill="#f8eac3"/>
+        </svg>
+        <div class="map-tools">
+            <div id="layers-panel" class="floating" hidden>
+                <label><input type="checkbox" checked id="show-places">Places</label>
+                <label><input type="checkbox" checked id="show-regions">Region labels</label>
+                <label><input type="checkbox" checked id="show-trails">Trails</label>
+            </div>
+            <button class="floating" id="layers" aria-expanded="false" aria-label="Map layers" title="Map layers"><svg><use href="#layers-icon"/></svg></button>
+            <button class="floating" id="fit" aria-label="Fit route" title="Fit route"><svg><use href="#focus"/></svg></button>
+            <div class="floating">
+                <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
+                <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
+            </div>
+        </div>
+        <div id="scale"></div>
+        <div id="message" role="status" hidden></div>
+    </section>
+</main>
+<dialog id="preferences">
+    <form id="hiking-form">
+        <h2>Hiking settings</h2>
+        <label>Walking speed (km/h)<input type="number" required step="any" min="0.1" max="20" id="speed"></label>
+        <label>Walking hours per day<input type="number" required step="any" min="0.1" max="24" id="hours"></label>
+        <p>Distances follow the illustrated map’s approximate scale. Hiking days round up to the next full day.</p>
+        <div class="row"><button type="button" data-close>Cancel</button><button class="primary">Apply</button></div>
+    </form>
+</dialog>
+<dialog id="guide">
+    <h2>Planning a hike</h2>
+    <p>Zoom in to see finer terrain, smaller settlements and local landmarks. Use Map layers to hide trails or labels.</p>
+    <p>Choose a place on the map or in search to add a stop. Drag a waypoint to move it, or pull the line to add a detour. Select a stop in the list to locate it.</p>
+    <p>Drag a grip to reorder stops. With a grip focused, use the up and down arrows. Pan by dragging the map. Pinch, scroll or press + and − to zoom.</p>
+    <p><b>Follow trails</b> finds the shortest walk along the dotted paths. <b>Manual</b> draws a dashed line over any terrain. To return to trails, end a manual leg on a trail or named place.</p>
+    <p>Distances and hiking times are estimates. Adjust your pace under Hiking. This browser keeps a draft per map. Export JSON to keep another copy.</p>
+    <button class="primary" data-close>Got it</button>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,276 @@
+@import url("../resource/solarized_light.css") layer(site);
+
+* { box-sizing: border-box; }
+:root {
+    --space: clamp(22px, 2.1vw, 34px);
+    --serif: Georgia, "Times New Roman", serif;
+}
+body {
+    --route: color-mix(in srgb, var(--accent) 75%, var(--text));
+    --rule: color-mix(in srgb, var(--border) 50%, var(--bg));
+    font: 15px/1.45 "Lato", "Segoe UI", system-ui, sans-serif;
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+}
+button, input, select { font: inherit; color: inherit; }
+button, .brand { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+button { background: none; border: 0; cursor: pointer; padding: 0; font-weight: 600; border-radius: 6px; }
+button:not(:disabled):hover { color: var(--route); }
+button:disabled { opacity: .36; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg { display: block; }
+.symbols { position: absolute; width: 0; height: 0; }
+button svg, .world svg, dt svg, #finder svg {
+    width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linejoin: round; stroke-linecap: round; flex: none;
+}
+[hidden] { display: none !important; }
+header, .row, .world, nav, .tools, dl, dt, h2, .stop, #finder label { display: flex; align-items: center; }
+header {
+    min-height: 68px; padding: 0 var(--space); gap: 28px; background: var(--panel);
+    z-index: 3; border-bottom: 1px solid var(--border);
+}
+.brand { font: 29px var(--serif); letter-spacing: -.8px; text-decoration: none; color: inherit; gap: 11px; }
+.brand svg { width: 51px; color: var(--route); }
+.world { font-size: 15px; gap: 10px; padding-left: 26px; min-height: 28px; border-left: 1px solid var(--border); }
+.world svg { color: var(--muted); }
+.world select { background: var(--panel); border: 0; }
+nav { margin-left: auto; gap: 12px; }
+.icon { width: 32px; height: 32px; }
+#help { margin-right: 6px; }
+#help svg { width: 21px; height: 21px; }
+.file { border: 1px solid var(--border); background: var(--buttonBg); height: 38px; padding: 0 16px; font-size: 14px; }
+#export span { margin-left: -4px; }
+main { flex: 1; min-height: 0; display: flex; }
+aside {
+    width: clamp(352px, 27vw, 408px); display: flex; flex-direction: column; z-index: 2;
+    background: var(--bg); box-shadow: 3px 0 12px #352c1a29; overflow: auto; scrollbar-width: thin;
+    container-type: inline-size;
+}
+.row { justify-content: space-between; }
+#collapse { display: none; }
+.intro { padding: 19px var(--space) 25px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 2.1px; color: var(--route); text-transform: uppercase; }
+.tools { gap: 3px; margin-right: -6px; }
+.icon:not(:disabled):hover { background: var(--buttonBg); }
+#redo svg { transform: scaleX(-1); }
+h1 { font: 30px/1.18 var(--serif); margin: 5px 0 0; }
+#rename { font: inherit; text-align: left; gap: 12px; max-width: 100%; letter-spacing: -.8px; }
+#name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rename svg { color: var(--muted); width: 16px; height: 16px; }
+#new-name { font: 24px var(--serif); width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--accent); }
+dl { margin: 23px 0 0; justify-content: space-between; }
+dl > div + div { border-left: 1px solid var(--rule); padding-left: min(3.3cqw, 16px); }
+dt { gap: 5px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+dt svg { width: 15px; height: 15px; }
+dd { font: clamp(19px, 6.5cqw, 27px)/1.1 var(--serif); margin: 6px 0 0; letter-spacing: -.5px; font-variant-numeric: lining-nums; white-space: nowrap; }
+dd small { font: 13px "Lato", "Segoe UI", sans-serif; color: var(--muted); }
+dl.compact dd { font-size: 18px; }
+#editor { padding: 23px var(--space); flex: 1; }
+.modes { display: flex; border-radius: 9px; background: var(--panel); border: 1px solid var(--rule); padding: 3px; }
+.modes button { flex: 1; height: 37px; font-size: 14px; }
+.modes button[aria-pressed=true], .primary, #export { background: var(--text); color: var(--bg); border-color: var(--text); }
+.modes button[aria-pressed=true]:hover, .primary:not(:disabled):hover, #export:not(:disabled):hover {
+    color: var(--bg); background: var(--muted); border-color: var(--muted);
+}
+.stops-title { margin: 28px 0 17px; }
+h2 { font: 22px var(--serif); letter-spacing: -.4px; margin: 0; gap: 9px; }
+#count { color: var(--text); font: 600 12px/22px "Lato", system-ui, sans-serif; text-align: center; background: var(--panel); min-width: 22px; border-radius: 15px; }
+#reverse, footer .row button { font-size: 13px; gap: 6px; }
+#reverse svg, footer .row svg { width: 16px; height: 16px; }
+#stops { list-style: none; padding: 0; margin: 0; }
+.stop { gap: 9px; height: 36px; margin: 0 -6px 0 -8px; }
+.stop .grip { width: 24px; color: var(--border); cursor: grab; touch-action: none; }
+.stop .grip svg { width: 16px; }
+.stop button { min-height: 34px; }
+.stop .locate { font-weight: 700; font-size: 16px; min-width: 0; text-align: left; gap: 13px; }
+.badge {
+    display: grid; place-items: center; flex: none; width: 26px; height: 26px;
+    background: var(--route); font-size: 13px; color: #fff; border-radius: 50%;
+}
+.stop .icon { color: var(--muted); margin-left: auto; }
+.leg { margin: 1px 0 1px 37px; border-left: 2px dotted var(--border); min-height: 33px; display: flex; align-items: center; padding-left: 25px; font-size: 13px; color: var(--muted); }
+.leg.manual { color: var(--route); }
+#stops .over .stop { background: color-mix(in srgb, var(--accent) 15%, var(--bg)); border-radius: 6px; }
+#empty, dialog p { color: var(--muted); }
+#add { margin-top: 19px; border: 1px dashed var(--border); height: 42px; width: 100%; font-size: 14px; }
+#add:hover { background: var(--buttonBg); border-color: var(--accent); }
+#add svg { width: 16px; }
+footer { padding: 0 var(--space); }
+#settings { padding: 17px 0; width: 100%; border-radius: 0; border-block: 1px solid var(--rule); font-size: 15px; }
+#settings svg:first-child { width: 21px; height: 21px; }
+#settings span { margin: 0 auto 0 5px; color: var(--muted); font-weight: 400; font-size: 14px; }
+footer .row { min-height: 59px; color: var(--muted); }
+#clear { color: #b43831; }
+#archived { padding: 12px; margin-bottom: 16px; background: var(--panel); border-left: 3px solid var(--accent2); }
+#archived button { text-decoration: underline; }
+.atlas { position: relative; flex: 1; min-width: 0; isolation: isolate; background: #e8dbb6; overflow: hidden; }
+#map { width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
+#map.panning { cursor: grabbing; }
+#map:focus:not(:focus-visible) { outline: none; }
+#map:focus-visible { outline-offset: -3px; }
+#terrain { filter: saturate(.68); opacity: .89; pointer-events: none; }
+#terrain image { mask-origin: fill-box; mask-composite: intersect; }
+@media (prefers-reduced-motion: no-preference) {
+    #terrain image { transition: opacity .24s ease-out; }
+}
+#regions, #trails { pointer-events: none; }
+#message { pointer-events: none; }
+#map text { font-family: var(--serif); paint-order: stroke; stroke: #ffefc8; stroke-linejoin: round; }
+#regions text { fill: #503615; stroke: #f6e4bca8; stroke-width: 3px; font-size: 17px; letter-spacing: 3px; opacity: .88; text-transform: uppercase; }
+#regions text.large { font-size: 31px; letter-spacing: 10px; }
+#map.overview #regions text { font-size: 15px; letter-spacing: 2px; }
+#map.overview #regions .large { font-size: 26px; letter-spacing: 8px; }
+#regions text.water { font-size: 16px; fill: #164f5a; font-style: italic; text-transform: none; letter-spacing: 1px; }
+#map polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+#trails polyline { stroke: #614326; stroke-width: 1.9px; stroke-dasharray: 4 5; opacity: .84; }
+#trails .road-edge { stroke: #f5e3b9; stroke-width: 3px; stroke-dasharray: none; opacity: .65; }
+#path polyline { stroke: var(--route); stroke-width: 4.6px; pointer-events: none; }
+#path .outline { stroke: var(--bg); stroke-width: 8px; }
+#path .manual { stroke-dasharray: 9 9; }
+#path .grab { stroke: transparent; stroke-width: 20px; cursor: grab; pointer-events: stroke; }
+#places g { cursor: pointer; }
+#markers g { cursor: grab; }
+#places text, #markers text { fill: #352719; font-size: 16px; font-weight: 600; stroke-width: 3px; }
+#places .minor text { font-size: 14px; font-weight: 400; }
+#places circle { fill: #fff1c9; stroke: #44311d; stroke-width: 2.2px; }
+#places g:hover circle { fill: var(--route); }
+#markers .number { font: bold 14px "Lato", system-ui, sans-serif; fill: white; stroke: none; }
+#markers .pin { fill: var(--route); stroke: white; stroke-width: 2.5px; filter: drop-shadow(0 2px 2px #36261470); }
+#markers g:hover .pin { fill: var(--text); }
+#markers .label { font-size: 20px; stroke-width: 4px; }
+.floating { background: var(--bg); box-shadow: 0 2px 7px #302a1b35, 0 0 0 1px #43351f16; border-radius: 8px; }
+#finder { position: absolute; top: 23px; left: 24px; width: min(290px, 55%); }
+#finder label { gap: 10px; padding: 0 15px; color: var(--muted); }
+#search { border: none; background: transparent; width: 100%; height: 45px; color: var(--text); outline: none; }
+#search::placeholder { color: var(--muted); }
+#finder:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 2px 8px #35281828; }
+#results { border-top: 1px solid var(--rule); padding: 5px; max-height: min(39vh, 290px); overflow: auto; }
+#results button { width: 100%; min-height: 37px; justify-content: space-between; padding: 0 10px; font-size: 14px; text-align: left; }
+#results button:hover, #results button:focus-visible, .map-tools button:hover { background: var(--panel); }
+.compass { position: absolute; top: 20px; right: 23px; width: 84px; color: #3d3022; stroke: currentColor; fill: none; pointer-events: none; filter: drop-shadow(0 0 2px #fde8bb); }
+.compass text { font: bold 14px var(--serif); stroke: none; fill: currentColor; }
+.spokes { fill: #f7e7bf; }
+.map-tools { position: absolute; right: 23px; bottom: 23px; display: grid; gap: 10px; }
+.map-tools button { display: flex; width: 43px; height: 43px; }
+.map-tools svg { width: 21px; height: 21px; }
+#zoom-out { border-radius: 0 0 8px 8px; border-top: 1px solid var(--rule); }
+#layers-panel { position: absolute; right: 55px; padding: 11px 16px; white-space: nowrap; }
+#layers-panel label { display: block; line-height: 2.3; }
+#layers-panel { max-height: min(60dvh, 52vw); overflow-y: auto; }
+#layers-panel input { accent-color: var(--accent); margin-right: 9px; }
+#scale { position: absolute; left: 24px; bottom: 24px; border: solid #352612; border-width: 0 2px 2px; height: 8px; line-height: 0; text-align: center; font-size: 12px; font-weight: bold; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 3px white; filter: drop-shadow(0 0 2px #ffefc0); }
+#message { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); padding: 12px 17px; width: max-content; max-width: 56%; background: var(--text); color: var(--bg); border-radius: 8px; box-shadow: 0 2px 6px #0002; }
+dialog { border: 1px solid var(--border); border-radius: 12px; padding: 28px; background: var(--bg); color: inherit; width: min(90vw, 410px); }
+dialog::backdrop { background: color-mix(in srgb, var(--text) 44%, transparent); }
+dialog label { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+dialog input { width: 80px; padding: 6px; }
+.primary { padding: 10px 22px; }
+@media (max-height: 780px), (min-width: 761px) and (max-height: 1000px) {
+    .intro { padding-block: 12px 18px; }
+    dl { margin-top: 16px; }
+    #editor { padding-block: 16px; }
+    .stops-title { margin-block: 17px 10px; }
+    .leg { min-height: 25px; }
+    #add { margin-top: 12px; }
+    #settings { padding-block: 14px; }
+    footer .row { min-height: 48px; }
+}
+@media (max-width: 900px) {
+    :root { --space: 18px; }
+    header { gap: 16px; }
+    .world { padding-left: 16px; }
+    aside { width: 324px; }
+}
+@media (min-width: 761px) and (max-width: 1210px) and (min-aspect-ratio: 6/5) {
+    #map.overview #regions text { font-size: 12px; }
+    #map.overview #regions .large { font-size: 21px; letter-spacing: 6px; }
+    #map.overview #markers .label { font-size: 16px; }
+    #map.overview #places text { font-size: 14px; }
+}
+@media (max-width: 1210px) {
+    .map-tools { display: flex; bottom: 14px; right: 14px; }
+    .map-tools > div:not(#layers-panel) { display: flex; }
+    #layers-panel { right: 0; bottom: 54px; }
+    #zoom-out { border-radius: 0 8px 8px 0; border: 0; border-left: 1px solid var(--rule); }
+}
+@media (max-width: 1050px) and (orientation: portrait), (max-width: 640px) {
+    header { min-height: 55px; padding-inline: 13px; }
+    .brand { font-size: 22px; gap: 6px; }
+    .brand svg { width: 34px; }
+    .world, .file span { display: none; }
+    nav { gap: 6px; }
+    #help { margin: 0; }
+    .file { padding-inline: 9px; height: 34px; font-size: 13px; gap: 5px; }
+    main { flex-direction: column-reverse; }
+    aside { width: 100%; flex: 1; position: relative; box-shadow: 0 -2px 9px #4232192e; }
+    .atlas { flex: none; height: min(71vw, 44dvh); }
+    #collapse { display: flex; position: absolute; top: 6px; left: calc(50% - 20px); width: 40px; height: 28px; }
+    main.compact aside { flex: none; height: 79px; overflow: hidden; }
+    main.compact .atlas { flex: 1; }
+    main.compact dl, main.compact #editor, main.compact footer { display: none; }
+    main.compact #collapse svg { transform: rotate(180deg); }
+    .intro { padding-block: 4px 14px; }
+    h1 { margin: 0; font-size: 24px; }
+    dl { margin-top: 14px; }
+    dl > div + div { padding-left: clamp(8px, 3.5vw, 22px); }
+    dd { font-size: min(6.5cqw, 22px); margin-top: 2px; }
+    dt { font-size: 12px; }
+    #editor { padding-block: 12px 16px; }
+    .stops-title { margin-block: 17px 9px; }
+    .leg { min-height: 21px; }
+    .compass { top: 7px; right: 12px; width: 42px; }
+    #finder { top: 12px; left: 12px; width: 54%; }
+    #finder label { gap: 5px; padding: 0 9px; min-height: 36px; }
+    #search { height: 35px; font-size: 16px; }
+    #finder:not(:focus-within):has(#results[hidden]) { width: 36px; }
+    #finder:not(:focus-within):has(#results[hidden]) input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    #results { max-height: min(55vw, 32dvh); }
+    .map-tools { right: 10px; bottom: 10px; gap: 6px; }
+    #layers-panel { bottom: 44px; }
+    .map-tools button { width: 35px; height: 35px; }
+    .map-tools svg { width: 18px; height: 18px; }
+    #scale { bottom: 11px; left: 12px; }
+    #message { bottom: 31px; max-width: 72%; font-size: 13px; }
+    #places text, #markers .label { font-size: 14px; stroke-width: 3px; }
+    #regions text { font-size: 10px; letter-spacing: 1px; }
+    #regions text.large { font-size: 15px; letter-spacing: 5px; }
+    #regions text.water { font-size: 10px; }
+    #path polyline { stroke-width: 3px; }
+    #path .outline { stroke-width: 5px; }
+    #trails polyline { stroke-width: 1.4px; stroke-dasharray: 3 4; }
+}
+@media (max-width: 359px) {
+    header { gap: 4px; padding-inline: 9px; }
+    .brand { font-size: 20px; }
+    .file { padding-inline: 6px; }
+    :root { --space: 14px; }
+    #settings span { font-size: 12px; }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+    main { flex-direction: column-reverse; }
+    .atlas { height: auto; flex: 1; }
+    aside {
+        width: 100%; display: grid; grid-template-columns: 44% 56%; grid-template-rows: auto 1fr;
+        height: clamp(286px, 100dvh - 68px - 68vw, 44dvh); flex: none; box-shadow: 0 -2px 8px #352c1a29;
+    }
+    .intro { padding-block: 13px 20px; border-bottom: 0; }
+    dl { margin-top: 18px; }
+    dd { font-size: 23px; }
+    dl > div + div { padding-left: 12px; }
+    #editor { grid-column: 2; grid-row: 1 / span 2; border-left: 1px solid var(--rule); padding-block: 17px; overflow: auto; }
+    .stops-title { margin-block: 16px 8px; }
+    .leg { min-height: 20px; }
+    #collapse { display: none; }
+    #settings { padding-block: 14px; }
+    .map-tools { bottom: 18px; }
+    .compass { width: 54px; top: 10px; right: 16px; }
+}
+@media (min-width: 761px) {
+    #stops:has(li:nth-child(6)) .leg { min-height: 20px; }
+    #stops:has(li:nth-child(6)) .stop { height: 32px; }
+}
+@media (max-height: 540px) {
+    .compass { width: 46px; top: 9px; right: 11px; }
+    #finder { top: 10px; left: 12px; width: min(235px, 49%); }
+    #search { height: 36px; }
+}
