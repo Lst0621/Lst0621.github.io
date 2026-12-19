@@ -1,7 +1,16 @@
+import { readFileSync } from "node:fs";
 import type { Point, TerrainMap } from "../../route_planner/map";
 import { clipTracks, parseGpx, project, unproject } from "../geo";
 
 const map: TerrainMap = { id: "sheet", size: [100, 200], bounds: [10, 20, 20, 30] };
+
+test("Hangzhou covers tracks through the western hills and south to Yunqi without clipping", () => {
+    const city: TerrainMap = JSON.parse(readFileSync("../resource/route_maps/hangzhou/map.json", "utf8"));
+    const trail: Point = [120.0829472, 30.1916028];
+    const town: Point = [120.07883, 30.13056];
+    const track: Point[] = [[119.94, 30.22], trail, town];
+    expect(clipTracks(city, [track])).toEqual([track.map(p => project(city, p))]);
+});
 
 test("the northwest corner is the origin and both coordinates vary linearly", () => {
     expect(project(map, [10, 30])).toEqual([0, 0]);
