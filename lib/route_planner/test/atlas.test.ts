@@ -32,3 +32,10 @@ test.each(entries)("$name has a complete base layer and valid artwork and label 
     }
     for (const label of map.regions ?? []) expect(inBounds(label.at, map)).toBe(true);
 });
+
+test.each(entries.filter(entry => ["nanjing", "hangzhou"].includes(entry.id)))("$id uses Chinese geographical labels", entry => {
+    const map: TerrainMap = JSON.parse(readFileSync(resolve(root, entry.path), "utf8"));
+    expect(entry.lang).toBe("zh-CN");
+    const names = [entry.name, ...(map.regions ?? []).map(label => label.name), ...(map.landmarks ?? []).map(label => label.name)];
+    for (const name of names) expect(name).toMatch(/^\p{Script=Han}+$/u);
+});

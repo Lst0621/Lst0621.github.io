@@ -10,15 +10,15 @@
     {"src":"purple-mountain.webp","at":[369,157],"size":[800,600],"minZoom":1.75,"feather":67}
   ],
   "regions": [
-    {"name":"Nanjing","at":[626,591],"large":true},
-    {"name":"Purple Mountain","at":[962,379],"angle":-6},
-    {"name":"Yangtze River","at":[385,514],"water":true,"angle":-52,"large":true},
-    {"name":"Xuanwu Lake","at":[717,497],"water":true,"angle":27},
-    {"name":"Laoshan","at":[193,191],"angle":-20},
-    {"name":"Qixia Mountain","at":[1216,180],"angle":-11},
-    {"name":"Qinhuai River","at":[676,747],"water":true,"angle":-10},
-    {"name":"Jiangxin Island","at":[369,636],"angle":-62,"minor":true},
-    {"name":"Pukou","at":[308,293],"minor":true},
-    {"name":"Jiangning","at":[800,933],"minor":true}
+    {"name":"南京","at":[626,591],"large":true},
+    {"name":"紫金山","at":[962,379],"angle":-6},
+    {"name":"长江","at":[385,514],"water":true,"angle":-52,"large":true},
+    {"name":"玄武湖","at":[717,497],"water":true,"angle":27},
+    {"name":"老山","at":[193,191],"angle":-20},
+    {"name":"栖霞山","at":[1216,180],"angle":-11},
+    {"name":"秦淮河","at":[676,747],"water":true,"angle":-10},
+    {"name":"江心洲","at":[369,636],"angle":-62,"minor":true},
+    {"name":"浦口","at":[308,293],"minor":true},
+    {"name":"江宁","at":[800,933],"minor":true}
   ]
 }

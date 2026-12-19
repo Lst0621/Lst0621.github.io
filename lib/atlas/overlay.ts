@@ -1,5 +1,6 @@
 import type { Point, TerrainMap } from "../route_planner/map";
 import { clipTracks, parseGpx } from "./geo";
+import { directionArrowPath } from "./arrows";
 import { loadStrava, parseStravaPage, parseStravaUrl } from "./strava";
 
 type Track = { lines: Point[][]; name: string; url?: string };
@@ -11,6 +12,7 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
     const info = document.getElementById("track-info")!;
     const name = document.getElementById("track-name")!;
     const track = document.querySelector<SVGSVGElement>("#track")!;
+    const arrows = document.getElementById("track-arrows")!;
     const dialogStatus = document.getElementById("import-status")!;
     const fileStatus = document.getElementById("file-status")!;
     const dropHint = document.getElementById("drop-hint")!;
@@ -26,6 +28,7 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
     let active: Track | undefined;
     let request: AbortController | undefined;
     let visible: Point[][] = [];
+    let scale = 1;
 
     function cancel() {
         request?.abort();
@@ -36,7 +39,8 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
 
     function render() {
         const d = visible.map(segment => "M" + segment.join(" ")).join("");
-        for (const path of track.querySelectorAll("path")) path.setAttribute("d", d);
+        for (const path of track.querySelectorAll("#track-halo, #track-line")) path.setAttribute("d", d);
+        arrows.setAttribute("d", directionArrowPath(visible, scale));
         info.hidden = !active || !map?.bounds;
         name.replaceChildren();
         if (info.hidden || !active || !map) return;
@@ -169,7 +173,7 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
         if (map?.bounds) readFile(dropped);
     });
 
-    return (selected?: TerrainMap, label = "") => {
+    function setMap(selected?: TerrainMap, label = "") {
         cancel();
         if (dialog.open) dialog.close();
         map = selected;
@@ -184,5 +188,11 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
         }
         visible = active && map?.bounds ? clipTracks(map, active.lines) : [];
         render();
-    };
+    }
+    function setScale(value: number) {
+        if (value === scale) return;
+        scale = value;
+        arrows.setAttribute("d", directionArrowPath(visible, scale));
+    }
+    return { setMap, setScale };
 }

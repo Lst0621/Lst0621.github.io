@@ -39,6 +39,23 @@ test.each(locations)("%s uses the same grid for the GPS trace, water and islands
     expect(lat).toBeCloseTo(vertex[1], 9);
 });
 
+test("Hangzhou campus points lie on land and the Grand Canal label lies on water", () => {
+    const root = "../resource/route_maps/hangzhou/";
+    const map: TerrainMap = JSON.parse(readFileSync(root + "map.json", "utf8"));
+    const water: Water = JSON.parse(readFileSync(root + map.water!, "utf8"));
+    expect(map.landmarks).toHaveLength(7);
+    for (const { coordinates } of map.landmarks!) {
+        const [x, y] = project(map, coordinates);
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(map.size[0]);
+        expect(y).toBeGreaterThan(0);
+        expect(y).toBeLessThan(map.size[1]);
+        expect(contains(water, coordinates)).toBe(false);
+    }
+    const canal = map.regions!.find(region => region.name === "京杭大运河")!;
+    expect(contains(water, unproject(map, canal.at))).toBe(true);
+});
+
 test("the cut edges of the map don't get a fictitious shoreline", () => {
     const map: TerrainMap = { id: "test", bounds: [0, 0, 1, 1], size: [100, 100] };
     const water: Water = {

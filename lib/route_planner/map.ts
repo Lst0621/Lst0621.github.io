@@ -27,6 +27,7 @@ export interface TerrainMap {
     detail?: { artwork: string; size: Point };
     layers?: TerrainLayer[];
     regions?: { name: string; at: Point; angle?: number; large?: boolean; water?: boolean; minor?: boolean }[];
+    landmarks?: { name: string; coordinates: Point }[]; // WGS84 longitude, latitude
 }
 
 export interface Dataset extends TerrainMap {
@@ -41,6 +42,7 @@ export interface Dataset extends TerrainMap {
 export interface MapEntry {
     id: string;
     name: string;
+    lang?: string;
     path: string;
     terrainOnly?: boolean;
 }

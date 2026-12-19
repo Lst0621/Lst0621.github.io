@@ -2,6 +2,7 @@ import { distance, listTerrainMaps, loadTerrain, MapEntry, Point, TerrainMap, te
 import { draw, mountTerrain } from "../route_planner/terrain";
 import { loadWater } from "../atlas/water";
 import { trackOverlay } from "../atlas/overlay";
+import { project } from "../atlas/geo";
 
 const svg = document.querySelector<SVGSVGElement>("#map")!;
 const terrain = svg.querySelector<SVGGElement>("#terrain")!;
@@ -32,6 +33,51 @@ function position([x, y]: Point): Point {
         center[1] + (y - svg.clientHeight / 2) / scale];
 }
 
+type LabelBox = { left: number; top: number; right: number; bottom: number };
+
+function labelBox(x: number, y: number, width: number, height: number, padding = 0): LabelBox {
+    return { left: x - width / 2 - padding, top: y - height / 2 - padding,
+        right: x + width / 2 + padding, bottom: y + height / 2 + padding };
+}
+
+function layoutLandmarks(map: TerrainMap, width: number, height: number, occupied: LabelBox[]) {
+    if (!map.bounds || !map.landmarks?.length) return;
+    const points = map.landmarks.map(landmark => {
+        const [x, y] = project(map, landmark.coordinates).map(value => value * scale);
+        return { name: landmark.name, x, y };
+    }).filter(({ x, y }) => x >= 0 && x <= width && y >= 0 && y <= height);
+    const radius = width < 540 ? 3 : 4;
+    for (const { name, x, y } of points) {
+        const marker = draw(regions, "circle", { cx: x, cy: y, r: radius, class: "landmark-dot" });
+        draw(marker, "title", {}, name);
+        occupied.push(labelBox(x, y, 2 * radius, 2 * radius, 2));
+    }
+    const labels = points.map(point => ({
+        ...point, node: draw(regions, "text", { class: "landmark-label" }, point.name)
+    }));
+    const bounds = labels.map(({ node }) => node.getBoundingClientRect());
+    labels.forEach(({ x, y, node }, i) => {
+        const { width: w, height: h } = bounds[i];
+        const dx = w / 2 + radius + 5, dy = h / 2 + radius + 5;
+        const candidates = [[x, y - dy], [x, y + dy], [x + dx, y], [x - dx, y],
+            [x - dx - 8, y - dy], [x - dx - 8, y + dy],
+            [x + dx + 8, y - dy], [x + dx + 8, y + dy]];
+        const available = candidates.find(([cx, cy]) => {
+            const box = labelBox(cx, cy, w, h, 2);
+            return box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height &&
+                occupied.every(other => box.right <= other.left || box.left >= other.right ||
+                    box.bottom <= other.top || box.top >= other.bottom);
+        });
+        if (!available) {
+            node.remove();
+            return;
+        }
+        const [cx, cy] = available;
+        node.setAttribute("transform", `translate(${cx},${cy})`);
+        occupied.push(labelBox(cx, cy, w, h, 2));
+    });
+}
+
 function layoutLabels(map: TerrainMap) {
     const width = map.size[0] * scale, height = map.size[1] * scale;
     const minor = zoom >= 1.8 && width >= 950;
@@ -56,11 +102,14 @@ function layoutLabels(map: TerrainMap) {
     const bounds = labels.map(({ node }) => node.getBoundingClientRect());
     const clamp = (n: number, size: number, span: number) =>
         Math.max(span / 2 + 4, Math.min(n * scale, size - span / 2 - 4));
+    const occupied: LabelBox[] = [];
     labels.forEach(({ node, rotation, at }, i) => {
         const x = clamp(at[0], width, bounds[i].width);
         const y = clamp(at[1], height, bounds[i].height);
         node.setAttribute("transform", `translate(${x},${y}) ${rotation}`);
+        occupied.push(labelBox(x, y, bounds[i].width, bounds[i].height, 3));
     });
+    layoutLandmarks(map, width, height, occupied);
 }
 
 function view() {
@@ -68,6 +117,7 @@ function view() {
     if (!current || !width || !height) return;
     const [w, h] = current.size;
     scale = zoom * Math.min(width / w, height / h);
+    tracks.setScale(scale);
     const bound = (value: number, size: number, viewport: number) => {
         const margin = Math.min(size, viewport / scale) / 2;
         return Math.max(margin, Math.min(value, size - margin));
@@ -98,7 +148,7 @@ function fit() {
     view();
 }
 
-const setTrackMap = trackOverlay(lines => {
+const tracks = trackOverlay(lines => {
     if (!current || !lines.length) return;
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
     for (const line of lines) {
@@ -213,6 +263,7 @@ new ResizeObserver(view).observe(svg);
 function preview(entry: MapEntry) {
     const link = document.createElement("a");
     link.href = "#" + entry.id;
+    link.lang = entry.lang ?? "en";
     const thumbnail = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     thumbnail.setAttribute("aria-hidden", "true");
     thumbnail.setAttribute("preserveAspectRatio", "xMidYMid slice");
@@ -251,16 +302,24 @@ async function start() {
         const selected = maps.find(item => item.entry.id === location.hash.slice(1)) ?? maps[0];
         for (const item of maps) item.link.removeAttribute("aria-current");
         selected.link.setAttribute("aria-current", "page");
+        const lang = selected.entry.lang ?? "en";
+        const chinese = lang.startsWith("zh");
         document.title = selected.entry.name + " · Atlas";
-        svg.setAttribute("aria-label", selected.entry.name + " terrain");
-        document.getElementById("sheet-name")!.textContent = selected.entry.name;
+        svg.setAttribute("lang", lang);
+        svg.setAttribute("aria-label", selected.entry.name + (chinese ? "地形图" : " terrain"));
+        const sheetName = document.getElementById("sheet-name")!;
+        sheetName.lang = lang;
+        sheetName.textContent = selected.entry.name;
+        const north = document.querySelector("#compass text")!;
+        north.setAttribute("lang", lang);
+        north.textContent = chinese ? "北" : "N";
         notice("Loading " + selected.entry.name + "…");
         const data = await selected.data();
         if (request !== latest) return;
         document.querySelector<HTMLElement>(".credits")!.hidden = !data?.water;
         document.getElementById("lakes")!.setAttribute("d", data?.water?.path ?? "");
         document.getElementById("banks")!.setAttribute("d", data?.water?.banks ?? "");
-        setTrackMap(data?.map, selected.entry.name);
+        tracks.setMap(data?.map, selected.entry.name);
         if (!data) {
             current = undefined;
             terrain.replaceChildren();

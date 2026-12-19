@@ -11,15 +11,25 @@
     {"src":"west-lake.webp","at":[633,220.08],"size":[792,594.22],"minZoom":1.75,"feather":67},
     {"src":"yunqi.webp","at":[330,782],"size":[768,576],"minZoom":1.75,"feather":78}
   ],
+  "landmarks": [
+    {"name":"浙大紫金港","coordinates":[120.0753415,30.3050768]},
+    {"name":"浙大玉泉","coordinates":[120.1183373,30.2665594]},
+    {"name":"浙大西溪","coordinates":[120.1366407,30.276826]},
+    {"name":"浙大华家池","coordinates":[120.1910895,30.2707847]},
+    {"name":"浙大之江","coordinates":[120.1193082,30.1933137]},
+    {"name":"中国美院南山","coordinates":[120.1559043,30.2454529]},
+    {"name":"中国美院象山","coordinates":[120.0730562,30.1573036]}
+  ],
   "regions": [
-    {"name":"Hangzhou","at":[1234,330],"large":true},
-    {"name":"West Lake","at":[1071,591],"water":true,"angle":-11},
-    {"name":"Qiantang River","at":[1452,624],"angle":-54,"water":true,"large":true},
-    {"name":"Xixi Wetland","at":[648,460],"angle":-15,"water":true},
-    {"name":"Longjing","at":[846,715],"angle":-16},
-    {"name":"Binjiang","at":[1458,853],"angle":-7},
-    {"name":"Wushan Hill","at":[1168,649],"minor":true},
-    {"name":"Xiaoshan","at":[1679,953],"minor":true},
-    {"name":"Lingyin","at":[866,616],"minor":true,"angle":-18}
+    {"name":"杭州","at":[1234,330],"large":true},
+    {"name":"西湖","at":[1071,591],"water":true,"angle":-11},
+    {"name":"钱塘江","at":[1452,624],"angle":-54,"water":true,"large":true},
+    {"name":"京杭大运河","at":[1039.17,244.76],"angle":52,"water":true},
+    {"name":"西溪湿地","at":[648,460],"angle":-15,"water":true},
+    {"name":"龙井","at":[846,715],"angle":-16},
+    {"name":"滨江","at":[1458,853],"angle":-7},
+    {"name":"吴山","at":[1168,649],"minor":true},
+    {"name":"萧山","at":[1679,953],"minor":true},
+    {"name":"灵隐","at":[866,616],"minor":true,"angle":-18}
   ]
 }

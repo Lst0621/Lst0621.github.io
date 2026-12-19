@@ -3,6 +3,7 @@
 * { box-sizing: border-box; }
 :root {
     --serif: Georgia, "Times New Roman", serif;
+    --chinese-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", SimSun, "STSong", serif;
     --gutter: clamp(15px, 1.5vw, 25px);
 }
 body {
@@ -72,6 +73,15 @@ main {
 #regions.compact { letter-spacing: .35px; text-transform: none; }
 #regions.compact .large { font-size: 18px; letter-spacing: 1px; }
 #regions.compact .water { font-size: 15px; letter-spacing: .35px; }
+#regions .landmark-dot { fill: #735420; stroke: #fff0c9; stroke-width: 1.5px; }
+#regions .landmark-label { font-size: 12px; letter-spacing: .1px; text-transform: none; fill: #5a3c17; }
+#regions.compact .landmark-label { font-size: 10px; }
+#regions:lang(zh), nav a:lang(zh), #sheet-name:lang(zh) { font-family: var(--chinese-serif); }
+#regions:lang(zh) { letter-spacing: 1px; }
+#regions:lang(zh) .large { letter-spacing: 3px; }
+#regions:lang(zh) .water { font-style: normal; }
+#regions:lang(zh) .landmark-label { font-size: 13px; letter-spacing: 0; }
+#regions:lang(zh).compact .landmark-label { font-size: 11px; }
 #sheet-name, #magnification { display: none; position: absolute; left: 18px; pointer-events: none; }
 .matted #sheet-name { display: block; top: var(--mat); transform: translateY(-50%); font: 24px var(--serif); }
 .matted #magnification { display: block; bottom: var(--mat); transform: translateY(50%); color: var(--muted); font-size: 14px; }
@@ -81,6 +91,7 @@ main {
     filter: drop-shadow(0 0 3px #fff0bb); pointer-events: none;
 }
 #compass text { stroke: none; fill: currentColor; font: bold 15px var(--serif); }
+#compass text:lang(zh) { font-family: var(--chinese-serif); }
 .controls, #status {
     background: var(--bg); box-shadow: 0 1px 7px #271d0a50; border-radius: 8px;
     position: absolute; bottom: 22px;
@@ -164,6 +175,7 @@ main.matted .controls { bottom: var(--mat); transform: translateY(50%); }
 #track { fill: none; }
 #track-halo { stroke-width: 6px; stroke: #fff8db; }
 #track-line { stroke-width: 3.5px; stroke: #c33218; }
+#track-arrows { stroke-width: 1.5px; stroke: #fff8db; fill: #c33218; }
 .credits {
     position: absolute; left: 0; bottom: 0; background: #fdf6e3eb;
     padding: 1px 6px; font: 11px/15px system-ui, sans-serif;
