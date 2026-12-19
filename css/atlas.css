@@ -15,7 +15,7 @@ button { display: grid; place-items: center; background: var(--bg); padding: 0; 
 button:not(:disabled):hover { background: var(--panel); color: var(--accent); }
 button:disabled { color: var(--border); cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button svg, header svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+button svg, header svg, .choose-file svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 header, .option, nav { margin: 0 var(--gutter); }
 header, .option { display: flex; align-items: center; min-height: clamp(58px, 9dvh, 88px); }
 header { justify-content: space-between; border-bottom: 1px solid var(--border); }
@@ -44,8 +44,9 @@ nav [aria-current]::after {
     transform: rotate(45deg); background: var(--accent2); box-shadow: inset 0 0 0 2px var(--bg);
     border: 1px solid var(--accent2);
 }
-.option { grid-row: 3; border-top: 1px solid var(--border); gap: 9px; font-size: 15px; cursor: pointer; }
-.option input { accent-color: var(--text); margin: 0; height: 18px; width: 18px; cursor: pointer; }
+.option { grid-row: 3; justify-content: space-between; border-top: 1px solid var(--border); gap: 9px; font-size: 15px; }
+.option label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+#names { accent-color: var(--text); margin: 0; height: 18px; width: 18px; cursor: pointer; }
 main {
     grid-column: 2; grid-row: 1 / -1; position: relative; isolation: isolate; overflow: hidden;
     background: var(--panel) repeating-linear-gradient(135deg, transparent 0 4px, #795c2410 4px 5px);
@@ -134,13 +135,30 @@ main.matted .controls { bottom: var(--mat); transform: translateY(50%); }
 }
 
 [hidden] { display: none !important; }
-.option { justify-content: space-between; cursor: default; }
-.option label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-#add-track {
-    display: flex; align-items: center; gap: 5px; padding: 0 10px;
-    background: var(--text); color: var(--bg); width: auto; height: 34px; border-radius: 6px;
+#track-actions { display: flex; align-items: center; }
+#track-actions .choose-file {
+    background: var(--text); color: var(--bg); border-radius: 6px 0 0 6px;
+    height: 36px; padding: 0 10px; white-space: nowrap;
 }
-#add-track:hover, dialog .primary:hover { background: #155663; }
+#add-track {
+    width: 36px; height: 36px; border-radius: 0 6px 6px 0;
+    border: 1px solid var(--text); border-left: 0;
+}
+#add-track svg, .choose-file svg { width: 18px; }
+#track-actions .choose-file:hover, dialog .primary:hover { background: #155663; }
+#file-notice {
+    display: flex; align-items: center; position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: min(430px, 94%); padding-left: 14px; font-size: 14px;
+    background: var(--bg); box-shadow: 0 1px 7px #271d0a50; border-radius: 8px;
+}
+#file-notice:has(#file-status:empty) { display: none; }
+#file-status { padding-block: 10px; }
+#dismiss-notice { flex: none; font-size: 22px; }
+#drop-hint {
+    position: absolute; inset: 12px; pointer-events: none; display: grid; place-items: center;
+    background: #fdf6e3db; border: 2px dashed var(--text); border-radius: 8px;
+    font: 24px var(--serif); text-align: center; padding: 14px;
+}
 #water, #track { pointer-events: none; stroke-linejoin: round; stroke-linecap: round; }
 .moving #water use[href="#banks"] { display: none; }
 #track { fill: none; }
@@ -181,25 +199,33 @@ dialog .dismiss {
 #import .primary:disabled { opacity: .62; }
 .separator { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; color: var(--muted); }
 .separator::before, .separator::after { content: ""; height: 1px; background: var(--border); flex: 1; }
-.choose-file {
-    display: grid; place-items: center; min-height: 44px; position: relative; padding: 8px; text-align: center;
+.choose-file { position: relative; }
+#import .choose-file {
+    display: grid; place-items: center; min-height: 44px; padding: 8px; text-align: center;
     background: var(--panel); border: 1px dashed var(--muted); border-radius: 6px;
 }
-.choose-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.choose-file:focus-within { outline: 2px solid var(--accent); }
+.choose-file input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choose-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 #import-status:not(:empty) { font-size: 14px; margin-top: 15px; padding: 10px; background: #f7e8c8; border-left: 3px solid #b58900; }
 @media (aspect-ratio < 6/5) {
     .option { gap: 16px; margin-inline: 6px; }
-    #add-track { height: 32px; padding-inline: 9px; }
 }
 @media (max-width: 480px), (max-height: 530px) {
     .credits { font-size: 9px; padding: 0 4px; line-height: 13px; }
     main:has(.credits:not([hidden])) .controls { bottom: 18px; }
     main.matted:has(.credits:not([hidden])) .controls { bottom: max(38px, var(--mat)); }
-    #add-track { padding-inline: 7px; font-size: 14px; }
-    .option { gap: 9px; }
 }
-@media (max-width: 355px), (max-height: 530px) and (min-aspect-ratio: 6/5) {
-    #add-track svg { display: none; }
-    .option, .option label { font-size: 13px; gap: 6px; }
+@media (max-width: 1480px) and (min-aspect-ratio: 6/5), (max-width: 410px) {
+    .option, .option label { font-size: 14px; gap: 6px; }
+    #track-actions .choose-file { padding-inline: 7px; }
+    .choose-file svg { display: none; }
+}
+@media (max-width: 365px), (max-width: 1270px) and (min-aspect-ratio: 6/5) {
+    .option, .option label { font-size: 13px; gap: 5px; }
+}
+@media (max-width: 365px), (max-height: 530px) and (min-aspect-ratio: 6/5) {
+    .choose-file span { display: none; }
+    .choose-file svg { display: block; }
+    #track-actions .choose-file { padding-inline: 9px; }
+    .option { margin-inline: 9px; }
 }

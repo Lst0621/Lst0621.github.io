@@ -7,14 +7,15 @@ type Track = { lines: Point[][]; name: string; url?: string };
 export function trackOverlay(focus: (lines: Point[][]) => void) {
     const button = (id: string) => document.getElementById(id) as HTMLButtonElement;
     const dialog = document.querySelector<HTMLDialogElement>("#import")!;
-    const open = button("add-track");
+    const actions = document.getElementById("track-actions")!;
     const info = document.getElementById("track-info")!;
     const name = document.getElementById("track-name")!;
     const track = document.querySelector<SVGSVGElement>("#track")!;
-    const status = document.getElementById("import-status")!;
+    const dialogStatus = document.getElementById("import-status")!;
+    const fileStatus = document.getElementById("file-status")!;
+    const dropHint = document.getElementById("drop-hint")!;
     const input = document.querySelector<HTMLInputElement>("#strava-url")!;
     const token = document.querySelector<HTMLInputElement>("#strava-token")!;
-    const file = document.querySelector<HTMLInputElement>("#track-file")!;
     const links = document.getElementById("strava-links")!;
     const source = document.querySelector<HTMLAnchorElement>("#view-strava")!;
     const embed = document.querySelector<HTMLAnchorElement>("#save-route")!;
@@ -64,6 +65,7 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
     async function importTrack(read: (signal: AbortSignal) => Promise<Track>) {
         cancel();
         if (!map?.bounds) return;
+        const status = dialog.open ? dialogStatus : fileStatus;
         const controller = request = new AbortController();
         submit.disabled = true;
         status.textContent = "Checking overlap…";
@@ -79,7 +81,7 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
             visible = pieces;
             render();
             status.textContent = "";
-            dialog.close();
+            if (dialog.open) dialog.close();
             focus(visible);
         } catch (error) {
             if (!controller.signal.aborted) status.textContent = (error as Error).message;
@@ -88,10 +90,12 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
         }
     }
 
-    open.onclick = () => {
+    button("dismiss-notice").onclick = () => { fileStatus.textContent = ""; };
+    button("add-track").onclick = () => {
         if (!map?.bounds) return;
+        cancel();
         document.getElementById("selection")!.textContent = "Only the section within the " + title + " map will be drawn.";
-        status.textContent = "";
+        fileStatus.textContent = dialogStatus.textContent = "";
         dialog.showModal();
     };
     dialog.onclose = cancel;
@@ -104,7 +108,7 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
 
     input.oninput = () => {
         if (request) cancel();
-        status.textContent = "";
+        dialogStatus.textContent = "";
         links.hidden = true;
         if (!input.value.trim()) return;
         try {
@@ -138,23 +142,42 @@ export function trackOverlay(focus: (lines: Point[][]) => void) {
             return { lines, name: selected.name.replace(/\.(?:gpx|html?)$/i, "") };
         });
     }
-    file.onchange = () => {
-        if (file.files?.length) readFile(file.files[0]);
-        file.value = "";
-    };
-    dialog.ondragover = event => event.preventDefault();
-    dialog.ondrop = event => {
+    for (const file of document.querySelectorAll<HTMLInputElement>(".choose-file input")) {
+        file.onchange = () => {
+            if (file.files?.length) readFile(file.files[0]);
+            file.value = "";
+        };
+    }
+    // A cancelled OS drag can stop sending dragover without a final dragleave.
+    let hintTimer: number;
+    window.addEventListener("dragover", event => {
+        if (!event.dataTransfer?.types.includes("Files")) return;
         event.preventDefault();
+        event.dataTransfer.dropEffect = map?.bounds ? "copy" : "none";
+        dropHint.hidden = dialog.open;
+        window.clearTimeout(hintTimer);
+        hintTimer = window.setTimeout(() => { dropHint.hidden = true; }, 800);
+    });
+    window.addEventListener("dragleave", event => {
+        if (!event.relatedTarget) dropHint.hidden = true;
+    });
+    window.addEventListener("drop", event => {
+        dropHint.hidden = true;
         const dropped = event.dataTransfer?.files[0];
-        if (dropped) readFile(dropped);
-    };
+        if (!dropped) return;
+        event.preventDefault();
+        if (map?.bounds) readFile(dropped);
+    });
 
     return (selected?: TerrainMap, label = "") => {
         cancel();
         if (dialog.open) dialog.close();
         map = selected;
         title = label;
-        open.hidden = !map?.bounds;
+        actions.hidden = !map?.bounds;
+        fileStatus.textContent = "";
+        dropHint.hidden = true;
+        dropHint.textContent = map?.bounds ? "Drop a GPX file or saved Strava route" : "Choose a real-world map to import a track";
         if (map) {
             track.setAttribute("width", String(map.size[0]));
             track.setAttribute("height", String(map.size[1]));

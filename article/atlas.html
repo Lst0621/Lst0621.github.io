@@ -23,9 +23,16 @@
 <nav aria-label="Maps" id="maps"></nav>
 <div class="option">
     <label><input type="checkbox" id="names" checked>Labels</label>
-    <button id="add-track" hidden title="Import a Strava route, activity or GPX file">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h9a4 4 0 0 0 0-8h-6a2 2 0 0 1 0-4h2m6-4v6m-3-3h6"/><circle cx="5" cy="18" r="2.5"/></svg>Track
-    </button>
+    <div id="track-actions" role="group" aria-label="Import a track" hidden>
+        <label class="choose-file" title="Open a GPX file or saved Strava route (.html)">
+            <input type="file" id="track-file" accept=".gpx,.html,.htm" aria-label="Open a GPX file or saved Strava route">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 8z"/></svg>
+            <span>Open file</span>
+        </label>
+        <button id="add-track" title="Import a Strava link" aria-label="Import a Strava link" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-6 1-3 3a4.24 4.24 0 0 0 6 6l3-3m2-4 3-3a4.24 4.24 0 0 0-6-6l-3 3"/></svg>
+        </button>
+    </div>
 </div>
 <main>
     <div id="sheet-name" aria-hidden="true"></div>
@@ -85,10 +92,15 @@
         <button id="remove-track" title="Remove track" aria-label="Remove track">×</button>
     </div>
     <div id="status" role="status">Loading maps…</div>
+    <div id="file-notice">
+        <span id="file-status" role="status"></span>
+        <button id="dismiss-notice" aria-label="Dismiss file message">×</button>
+    </div>
+    <div id="drop-hint" hidden></div>
 </main>
 <dialog id="import" aria-labelledby="import-heading">
     <form method="dialog"><button class="dismiss" aria-label="Close">×</button></form>
-    <h2 id="import-heading">Add a track</h2>
+    <h2 id="import-heading">Import from Strava</h2>
     <p id="selection"></p>
     <form id="strava-form" autocomplete="off">
         <label for="strava-url">Strava route or activity</label>
@@ -107,7 +119,7 @@
     </form>
     <div class="separator">or</div>
     <label class="choose-file">
-        <input type="file" id="track-file" accept=".gpx,.html,.htm">
+        <input type="file" accept=".gpx,.html,.htm">
         Choose GPX or saved route
     </label>
     <p class="hint">Drop a GPX file or a saved Strava route embed (.html) here. Files stay in your browser.</p>
@@ -116,7 +128,8 @@
 <dialog id="about-atlas" aria-labelledby="about-heading">
     <h2 id="about-heading">About the atlas</h2>
     <p id="gestures">Drag to pan. Pinch, scroll or double-click to zoom. With the map focused, use the arrow keys to pan, + and − to zoom, and 0 to fit the whole map.</p>
-    <p>On the three real maps, shorelines and imported GPS tracks use the same longitude and latitude grid. Mountains and forests are illustrated. Middle-earth has no real-world coordinates.</p>
+    <p>On a real-world map, choose Open file or drop a GPX file or saved Strava route (.html) onto the map. Files stay in your browser. Use the link button to import from Strava.</p>
+    <p>Shorelines and imported GPS tracks use the same longitude and latitude grid. Mountains and forests are illustrated. Middle-earth has no real-world coordinates.</p>
     <p>Water polygons come from <a href="https://openfreemap.org/">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under the ODbL. The data have finite resolution.</p>
     <p>The illustrations follow relief sketches based on
         <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>.

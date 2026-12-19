@@ -11,11 +11,11 @@ From the repository root, build the TypeScript bundle and start the local previe
 python3 scripts/atlas_preview.py
 ```
 
-Open [Atlas](http://127.0.0.1:8673/article/atlas.html#bay-area), choose a real-world map, then select **Track**. To exercise the public route flow, paste [Strava route 24196013](https://www.strava.com/routes/24196013). The preview server reads public route embeds by numeric ID from a fixed host without a browser session. It neither receives nor uses Strava credentials.
+Open [Atlas](http://127.0.0.1:8673/article/atlas.html#bay-area) and choose a real-world map. Select **Open file** or drop a GPX file or saved Strava route embed (.html) directly onto the map. Atlas checks for overlap before replacing the current track. The parser reads only the embedded route JSON and never executes imported HTML. Files and traces stay in the browser.
+
+To import a Strava link, select the chain icon next to **Open file** and paste a route or activity URL. Try [Strava route 24196013](https://www.strava.com/routes/24196013) in the local preview. The preview server reads public route embeds by numeric ID from a fixed host without a browser session. It neither receives nor uses Strava credentials.
 
 GitHub Pages serves static files. For direct links there, use a temporary [Strava API access token](https://developers.strava.com/docs/authentication/) with permission to read the track. Activity streams require the activity owner's authorization. Tokens are sent directly to Strava. Do not put an app secret or refresh token in the page.
-
-Alternatively, use **Export GPX** if available on Strava, then drop the file into the dialog. Public route embeds saved as HTML also work when they contain coordinates. The parser reads only the embedded route JSON. It never executes imported HTML. Files and traces stay in memory until the page closes or reloads.
 
 ## Real-world map layers
 
