@@ -25,6 +25,13 @@ function renderPaper(paper: Paper, highlight: readonly string[]): HTMLParagraphE
     const arxivId = url.match(/^https?:\/\/arxiv\.org\/abs\/([^?#]+?)(?:\/)?(?:[?#]|$)/i)?.[1];
     link.textContent = arxivId && label === "arXiv" ? `[arXiv:${arxivId}]` : `[${label}]`;
     entry.append(" ", link);
+    if (arxivId && label === "arXiv" && !paper.links?.PDF) {
+      const reader = document.createElement("a");
+      const params = new URLSearchParams({ id: arxivId, title: paper.title });
+      reader.href = `/paper/?${params}`;
+      reader.textContent = "[PDF]";
+      entry.append(" ", reader);
+    }
   }
   return entry;
 }
