@@ -90,6 +90,12 @@
 </p>
 
 <h1>
+	Papers
+</h1>
+<div id="papers"></div>
+<script type="module" src="/assets/js/page/papers.js"></script>
+
+<h1>
 	Progress
 </h1>
 <img src="https://ghchart.rshah.org/268bd2/Lst0621" alt="commit"/>
@@ -106,7 +112,7 @@
 <script type="module">
 	import { get_last_modify } from "/assets/js/common/last_modify.js";
 	import { update_theme_color_as_bg_color } from "/assets/js/common/update_color_meta.js";
-	get_last_modify(["index.html"], "modify_time");
+	get_last_modify(["index.html", "lib/data/papers.ts", "lib/page/papers.ts"], "modify_time");
 	update_theme_color_as_bg_color();
 </script>
 
