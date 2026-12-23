@@ -2,6 +2,7 @@
   "name": "lib",
   "version": "1.0.0",
   "scripts": {
+    "prebuild": "bash ../scripts/prepare-pdfjs.sh",
     "build": "node build.js",
     "build:all": "bash ../build_all_and_test.sh",
     "build:scripts": "esbuild scripts/jest_json_sorted.ts --platform=node --format=esm --target=node18 --outfile=scripts/jest_json_sorted.mjs",

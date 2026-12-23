@@ -26,6 +26,15 @@ main { min-width: 0; }
   .contents { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
   body:has(.contents) > nav { grid-column: 2; }
 }
-object { display: block; width: 100%; height: 95vh; height: 95svh; }
+main:has(> #viewer-switch:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  gap: .75rem 1rem;
+  align-items: start;
+}
+main:has(> #viewer-switch:not([hidden])) > h1 { margin: 0; overflow-wrap: anywhere; }
+#viewer-switch { grid-column: 2; justify-self: end; text-align: right; }
+#viewer-switch ~ * { grid-column: 1 / -1; }
+object, .pdfjs-reader { display: block; border: 0; width: 100%; height: 95vh; height: 95svh; }
 nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
 .solarized nav a, .solarized nav a:visited { color: black; }

@@ -5,6 +5,8 @@ const id = params.get("id") ?? "";
 const heading = document.querySelector<HTMLHeadingElement>("#paper-title")!;
 const openPdf = document.querySelector<HTMLAnchorElement>("#open-pdf")!;
 
+const viewerSwitch = document.querySelector<HTMLAnchorElement>("#viewer-switch")!;
+
 // Accept modern and legacy arXiv identifiers, including version suffixes.
 if (/^(?:\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})(?:v[1-9]\d*)?$/i.test(id)) {
   const title = params.get("title")?.trim() || `arXiv:${id}`;
@@ -22,16 +24,60 @@ if (/^(?:\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})(?:v[1-9]\d*)?$/i.test(id)) {
     loadArticle(source.href).catch(() => {
       heading.textContent = "The HTML edition could not be loaded. Use Open PDF below.";
     });
-  } else {
+  } else if (configurePdfViewer() === "native") {
     const pdf = document.createElement("object");
     pdf.type = "application/pdf";
     pdf.data = openPdf.href;
     pdf.setAttribute("aria-label", title);
     pdf.textContent = "Use the Open PDF link to read this paper.";
-    heading.after(pdf);
+    viewerSwitch.after(pdf);
+  } else {
+    showPdfJs(openPdf.href, title);
   }
 } else {
   heading.textContent = "A valid arXiv ID is required to open a paper.";
+}
+
+function configurePdfViewer() {
+  const current = pdfViewer(params.get("viewer"), navigator);
+  const url = new URL(location.href);
+  url.searchParams.set("viewer", current === "native" ? "pdfjs" : "native");
+  viewerSwitch.href = url.href;
+  viewerSwitch.textContent = current === "native" ? "Switch to PDF.js" : "Switch to browser viewer";
+  viewerSwitch.hidden = false;
+  return current;
+}
+
+function pdfViewer(requested: string | null, device: Navigator): "native" | "pdfjs" {
+  if (requested === "native" || requested === "pdfjs") return requested;
+  // iPadOS can request desktop pages with a Macintosh user agent.
+  const touchMac = /Macintosh/i.test(device.userAgent) && device.maxTouchPoints > 1;
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(device.userAgent) || touchMac;
+  return mobile ? "pdfjs" : "native";
+}
+
+async function showPdfJs(url: string, title: string) {
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.textContent = "Loading PDF…";
+  viewerSwitch.after(status);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("PDF unavailable");
+    // The generic viewer opens same-origin files. Keep this browser-local
+    // copy alive while the viewer is open, including across back navigation.
+    const file = URL.createObjectURL(await response.blob());
+    const frame = document.createElement("iframe");
+    frame.className = "pdfjs-reader";
+    frame.title = title;
+    frame.src = `/assets/pdfjs/6.5.438/web/viewer.html?file=${encodeURIComponent(file)}#zoom=page-width`;
+    status.replaceWith(frame);
+    window.addEventListener("pagehide", event => {
+      if (!event.persisted) URL.revokeObjectURL(file);
+    });
+  } catch {
+    status.textContent = "The PDF could not be loaded. Use Open PDF below.";
+  }
 }
 
 async function loadArticle(url: string) {
