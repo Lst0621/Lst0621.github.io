@@ -12,6 +12,34 @@
 cd lib && npm install
 ```
 
+## Upgrade site dependencies
+
+### npm packages
+
+From `lib/`, run `npm outdated` to see available updates. Use `npm update <package>`
+for an update within the range in `package.json`, or `npm install <package>@<version>`
+to select a new range. Review the manifest and lockfile diff, then run
+`npm ci`, `npm run build`, and `npm test`. Include the changed manifest or
+lockfile in the upgrade commit so Pages builds use the tested versions.
+
+### PDF.js viewer
+
+The npm build downloads Mozilla’s prebuilt viewer during its `prebuild` step.
+To upgrade it:
+
+1. Choose a [Mozilla PDF.js release](https://github.com/mozilla/pdf.js/releases)
+   and find the SHA-256 digest for its `pdfjs-<version>-legacy-dist.zip` asset.
+2. In [prepare-pdfjs.sh](scripts/prepare-pdfjs.sh), set `version` and replace
+   the checksum with the digest for that exact ZIP. In
+   [paper_reader.ts](lib/page/paper_reader.ts), update the version in the
+   `/assets/pdfjs/<version>/web/viewer.html` path to match.
+3. From `lib/`, run `npm run build`. The first build for the new version
+   downloads and verifies the archive. Later builds reuse the extracted viewer.
+4. Serve the repository root and open `/paper/?id=2612.35538&viewer=pdfjs`.
+   Confirm the PDF renders, advance to page two, and use the viewer switch
+   to check native mode. Commit the script and reader changes together.
+   Generated files under `assets/pdfjs/` stay out of Git.
+
 ## Build TypeScript
 
 ```bash
