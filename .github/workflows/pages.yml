@@ -5,6 +5,12 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      branch:
+        description: Site branch to build and deploy to GitHub Pages
+        type: string
+        required: true
+        default: master
 
 permissions:
   contents: read
@@ -22,6 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/heads/{0}', inputs.branch) || github.sha }}
           submodules: recursive
           token: ${{ secrets.MY_PAT }}
 
