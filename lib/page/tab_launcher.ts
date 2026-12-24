@@ -22,6 +22,13 @@ const launcherOrigin = document.querySelector<HTMLElement>("#launcher-origin")!;
 
 if (window.location.origin !== "null") launcherOrigin.textContent = window.location.origin;
 
+const isAndroid = /Android/i.test(navigator.userAgent);
+const appChoices = choices.filter((choice) => isAndroid && choice.dataset.androidPackage);
+const tabChoices = choices.filter((choice) => !appChoices.includes(choice));
+const appPanel = document.querySelector<HTMLElement>("#android-apps")!;
+const appLinks = document.querySelector<HTMLUListElement>("#android-links")!;
+const actions = form.querySelector<HTMLElement>(".actions")!;
+
 let remaining: Destination[] = [];
 let total = 0;
 
@@ -36,7 +43,21 @@ function tabCount(count: number): string {
 function updateForm(): void {
   remaining = [];
   total = 0;
-  const count = choices.filter((choice) => choice.checked).length + enteredPrefixes().length;
+  const selectedApps = appChoices.filter((choice) => choice.checked);
+  appLinks.replaceChildren();
+  for (const choice of selectedApps) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    const webUrl = choice.value + encodeURIComponent(query.value);
+    link.href = webUrl.replace("https://", "intent://") +
+      `#Intent;scheme=https;package=${choice.dataset.androidPackage};S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+    link.textContent = `Open ${choice.labels![0].textContent!.trim()}`;
+    item.append(link);
+    appLinks.append(item);
+  }
+  appPanel.hidden = !selectedApps.length || !query.value.trim();
+  const count = tabChoices.filter((choice) => choice.checked).length + enteredPrefixes().length;
+  actions.hidden = selectedApps.length > 0 && count === 0;
   openButton.textContent = count ? `Open ${tabCount(count)}` : "Open tabs";
   for (const group of groups) {
     const action = group.choices.every((choice) => choice.checked) ? "Deselect all" : "Select all";
@@ -129,7 +150,7 @@ form.addEventListener("submit", (event) => {
   }
 
   const encodedText = encodeURIComponent(query.value);
-  const destinations: Destination[] = choices
+  const destinations: Destination[] = tabChoices
     .filter((choice) => choice.checked)
     .map((choice) => ({
       name: choice.labels![0].textContent!.trim(),
@@ -148,6 +169,12 @@ form.addEventListener("submit", (event) => {
   }
 
   if (destinations.length === 0) {
+    if (!appPanel.hidden) {
+      const firstLink = appLinks.querySelector("a")!;
+      if (appLinks.childElementCount === 1) firstLink.click();
+      else firstLink.focus();
+      return;
+    }
     status.textContent = "Select a destination or enter a custom URL prefix.";
     return;
   }
@@ -156,3 +183,5 @@ form.addEventListener("submit", (event) => {
   remaining = destinations.filter((destination) => !openTab(destination));
   showResults();
 });
+
+updateForm();

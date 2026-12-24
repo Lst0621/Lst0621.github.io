@@ -146,6 +146,10 @@ textarea::placeholder {
   overflow-wrap: anywhere;
 }
 
+.actions[hidden] {
+  display: none;
+}
+
 .actions {
   display: flex;
   align-items: center;

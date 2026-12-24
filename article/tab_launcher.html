@@ -43,11 +43,11 @@
           </div>
           <label class="destination">
             ChatGPT
-            <input type="checkbox" name="destination" value="https://chatgpt.com/?q=" checked>
+            <input type="checkbox" name="destination" data-android-package="com.openai.chatgpt" value="https://chatgpt.com/?q=" checked>
           </label>
           <label class="destination">
             Claude
-            <input type="checkbox" name="destination" value="https://claude.ai/new?q=" checked>
+            <input type="checkbox" name="destination" data-android-package="com.anthropic.claude" value="https://claude.ai/new?q=" checked>
           </label>
         </fieldset>
 
@@ -74,6 +74,10 @@
           spellcheck="false" autocapitalize="off" aria-describedby="prefix-hint"></textarea>
       </div>
 
+      <div id="android-apps" hidden>
+        <p>Open each app with your text. In Chrome, the website opens if the app link is unavailable.</p>
+        <ul id="android-links" class="blocked-links"></ul>
+      </div>
       <div class="actions">
         <button id="open-tabs" class="primary-button" type="submit"
           aria-keyshortcuts="Control+Enter Meta+Enter">Open 2 tabs</button>
