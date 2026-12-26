@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { addLeanLinks, loadLeanMap } from "../data/lean_links";
 
 const params = new URLSearchParams(location.search);
 const reader = document.body.dataset;
@@ -22,7 +23,7 @@ if (/^(?:\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})(?:v[1-9]\d*)?$/i.test(id)) {
     source.textContent = "Read on arXiv";
     openPdf.after(source);
     heading.textContent = "Loading paper…";
-    loadArticle(source.href).catch(() => {
+    loadArticle(source).catch(() => {
       heading.textContent = "The HTML edition could not be loaded. Use Open PDF below.";
     });
   } else if (configurePdfViewer() === "native") {
@@ -98,8 +99,11 @@ async function arxivPdfFilename(blob: Blob, requestedId: string) {
   return `${versionedId.replace("/", "-")}.pdf`;
 }
 
-async function loadArticle(url: string) {
-  const response = await fetch(url);
+async function loadArticle(source: HTMLAnchorElement) {
+  const lean = await loadLeanMap(id);
+  // Element IDs change between versions, so show the version that was mapped.
+  if (lean) source.href = `https://arxiv.org/html/${lean.paper}`;
+  const response = await fetch(source.href);
   if (!response.ok) throw new Error("Article unavailable");
   DOMPurify.addHook("uponSanitizeAttribute", (_node, data) => {
     if (data.attrName !== "style") return;
@@ -136,6 +140,7 @@ async function loadArticle(url: string) {
   document.title = `${content.querySelector("h1")?.textContent || `arXiv:${id}`} | Haojun Lu`;
   heading.replaceWith(content);
   addContents(content);
+  if (lean) addLeanLinks(content, lean);
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 

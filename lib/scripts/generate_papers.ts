@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { highlightedAuthors, papers, type Paper } from "../data/papers";
+import { arxivId, highlightedAuthors, papers, type Paper } from "../data/papers";
 
 // npm runs this script from lib/.
 const root = resolve("..");
@@ -21,7 +21,7 @@ function anchor(href: string, label: string) {
 function paperLinks(paper: Paper, slug: string) {
   const links: string[] = [];
   for (const [label, url] of Object.entries(paper.links ?? {})) {
-    const id = label === "arXiv" && url.match(/^https?:\/\/arxiv\.org\/abs\/([^?#]+?)(?:\/)?(?:[?#]|$)/i)?.[1];
+    const id = label === "arXiv" && arxivId(url);
     if (!id) {
       links.push(anchor(url, label));
       continue;

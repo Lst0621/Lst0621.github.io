@@ -48,6 +48,19 @@ cd lib && npm run build
 
 Bundles all `lib/page/*.ts` and `lib/common/*.ts` entry points with esbuild and writes outputs to `assets/js/`.
 
+## Lean links in the paper reader
+
+The HTML paper reader adds **Lean** links from a JSON file with three fields:
+`paper` (versioned arXiv ID), `source` (base URL), and `links` (arXiv HTML element
+ID to a file and line under `source`). The reader picks the file from the
+paper's entry in `lib/data/papers.ts`, in this order:
+
+1. `leanLinks`: a URL or site path, for a mapping kept elsewhere.
+2. `leanCommit`: `lean_links.json` at that commit of the repository in the Lean link.
+   The links open the same commit. To pick up newer Lean work, push the Lean
+   repository, then update this SHA.
+3. Neither: `lean_links.json` at the latest commit of that repository.
+
 ## Build website assets (local verification)
 
 Build outputs are **not committed**; they are produced into `assets/` and can be served locally for quick verification.
