@@ -101,25 +101,70 @@ async function arxivPdfFilename(blob: Blob, requestedId: string) {
 async function loadArticle(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Article unavailable");
+  DOMPurify.addHook("uponSanitizeAttribute", (_node, data) => {
+    if (data.attrName !== "style") return;
+    data.attrValue = layoutStyle(data.attrValue);
+    data.keepAttr = data.attrValue !== "";
+  });
   const fragment = DOMPurify.sanitize(await response.text(), {
     RETURN_DOM_FRAGMENT: true,
-    USE_PROFILES: { html: true, mathMl: true },
+    USE_PROFILES: { html: true, mathMl: true, svg: true },
+    // TikZ figures are inline SVG whose labels are HTML/MathML in foreignObject.
+    ADD_TAGS: ["foreignobject"],
+    HTML_INTEGRATION_POINTS: { "annotation-xml": true, foreignobject: true },
     FORBID_TAGS: ["style", "form", "input", "button", "audio", "video", "source"],
-    FORBID_ATTR: ["style", "srcset"],
+    FORBID_ATTR: ["srcset"],
   });
   const content = fragment.querySelector("article");
   if (!content?.classList.contains("ltx_document")) throw new Error("Article missing");
   for (const link of content.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     const href = link.getAttribute("href")!;
-    if (!href.startsWith("#")) link.href = new URL(href, response.url).href;
+    if (!href.startsWith("#")) link.setAttribute("href", new URL(href, response.url).href);
   }
   for (const image of content.querySelectorAll<HTMLImageElement>("img[src]")) {
     image.src = new URL(image.getAttribute("src")!, response.url).href;
   }
+  // Scroll a wrapper so that wide tables keep their native table layout.
+  for (const table of content.querySelectorAll("table")) {
+    if (table.parentElement?.closest("table, foreignObject")) continue;
+    const scroller = document.createElement("div");
+    scroller.className = "table-scroll";
+    table.replaceWith(scroller);
+    scroller.append(table);
+  }
+  content.querySelectorAll<MathMLElement>("math").forEach(scaleMath);
   document.title = `${content.querySelector("h1")?.textContent || `arXiv:${id}`} | Haojun Lu`;
   heading.replaceWith(content);
   addContents(content);
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+
+// Keep only the inline declarations LaTeXML uses to size cells, text and figures.
+function layoutStyle(css: string) {
+  const property = /^(?:--ltx-fo-(?:width|height|depth)|font-size|width|padding(?:-(?:top|right|bottom|left))?|fill|stroke)$/;
+  const value = /^(?:none|#[\da-f]{3,8}|-?[\d.]+(?:pt|px|em|ex|%)?(?:\s+-?[\d.]+(?:pt|px|em|ex|%)?){0,3})$/i;
+  return css.split(";").map(part => part.split(":").map(text => text.trim()))
+    .filter(part => part.length === 2 && property.test(part[0]) && value.test(part[1]))
+    .map(part => part.join(":"))
+    .join(";");
+}
+
+// LaTeXML repeats a uniform text size on every token, which distorts scripts and
+// fences in browsers. Apply that size once to the whole formula instead.
+function scaleMath(math: MathMLElement) {
+  const attributes = ["mathsize", "minsize", "maxsize"];
+  const sized = [...math.querySelectorAll("[mathsize], [minsize], [maxsize]")];
+  const sizes = new Set(sized.flatMap(token => attributes.map(name => token.getAttribute(name)).filter(Boolean)));
+  const [size] = sizes;
+  if (sizes.size !== 1 || !size || !/^[\d.]+em$/.test(size)) return;
+  // Unsized identifiers mean only some delimiters are scaled, as with \bigl.
+  if (math.querySelector(":is(mi, mn, mtext):not([mathsize])")) return;
+  for (const token of sized) {
+    // Equal bounds pin a fence to the text size, so it must not stretch.
+    if (token.hasAttribute("minsize") && token.hasAttribute("maxsize")) token.setAttribute("stretchy", "false");
+    attributes.forEach(name => token.removeAttribute(name));
+  }
+  math.style.fontSize = size;
 }
 
 function addContents(article: HTMLElement) {
