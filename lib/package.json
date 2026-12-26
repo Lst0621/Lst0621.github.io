@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "prebuild": "bash ../scripts/prepare-pdfjs.sh",
-    "build": "node build.js",
+    "build": "node build.js && npm run build:papers",
+    "build:papers": "esbuild scripts/generate_papers.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/generate_papers.mjs && node node_modules/.cache/generate_papers.mjs",
     "build:all": "bash ../build_all_and_test.sh",
     "build:scripts": "esbuild scripts/jest_json_sorted.ts --platform=node --format=esm --target=node18 --outfile=scripts/jest_json_sorted.mjs",
     "test": "npm run -s build:scripts && node ./scripts/jest_json_sorted.mjs",

@@ -92,8 +92,11 @@
 <h1>
 	Papers
 </h1>
-<div id="papers"></div>
-<script type="module" src="/assets/js/page/papers.js"></script>
+<div id="papers">
+<!-- generated papers -->
+<p>Jesse Geneson, <strong>Haojun Lu</strong>, Kyle Worley (2026). <em>Probabilistic Metric Dimension of Graphs</em>. [<a href="https://arxiv.org/abs/2612.35538">arXiv:2612.35538</a>] [<a href="/papers/probabilistic-metric-dimension-of-graphs/pdf/">PDF</a>] [<a href="/papers/probabilistic-metric-dimension-of-graphs/html/">HTML</a>] [<a href="https://github.com/Lst0621/prob_metric_dim_proof">Lean 4 formalization</a>]</p>
+<!-- end generated papers -->
+</div>
 
 <h1>
 	Progress
@@ -112,7 +115,7 @@
 <script type="module">
 	import { get_last_modify } from "/assets/js/common/last_modify.js";
 	import { update_theme_color_as_bg_color } from "/assets/js/common/update_color_meta.js";
-	get_last_modify(["index.html", "lib/data/papers.ts", "lib/page/papers.ts"], "modify_time");
+	get_last_modify(["index.html", "lib/data/papers.ts", "lib/scripts/generate_papers.ts"], "modify_time");
 	update_theme_color_as_bg_color();
 </script>
 

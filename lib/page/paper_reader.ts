@@ -1,7 +1,8 @@
 import DOMPurify from "dompurify";
 
 const params = new URLSearchParams(location.search);
-const id = params.get("id") ?? "";
+const reader = document.body.dataset;
+const id = reader.arxivId ?? params.get("id") ?? "";
 const heading = document.querySelector<HTMLHeadingElement>("#paper-title")!;
 const openPdf = document.querySelector<HTMLAnchorElement>("#open-pdf")!;
 
@@ -9,13 +10,13 @@ const viewerSwitch = document.querySelector<HTMLAnchorElement>("#viewer-switch")
 
 // Accept modern and legacy arXiv identifiers, including version suffixes.
 if (/^(?:\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})(?:v[1-9]\d*)?$/i.test(id)) {
-  const title = params.get("title")?.trim() || `arXiv:${id}`;
+  const title = reader.paperTitle || params.get("title")?.trim() || `arXiv:${id}`;
   heading.textContent = title;
   document.title = `${title} | Haojun Lu`;
   openPdf.href = `https://arxiv.org/pdf/${id}`;
   openPdf.hidden = false;
 
-  if (params.get("format") === "html") {
+  if ((reader.format ?? params.get("format")) === "html") {
     const source = document.createElement("a");
     source.href = `https://arxiv.org/html/${id}`;
     source.textContent = "Read on arXiv";
