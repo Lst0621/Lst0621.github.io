@@ -66,11 +66,17 @@ async function showPdfJs(url: string, title: string) {
     if (!response.ok) throw new Error("PDF unavailable");
     // The generic viewer opens same-origin files. Keep this browser-local
     // copy alive while the viewer is open, including across back navigation.
-    const file = URL.createObjectURL(await response.blob());
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") ?? "";
+    const filename = /(?:^|;)\s*filename\s*=\s*"?([\w.-]+\.pdf)"?\s*(?:;|$)/i.exec(disposition)?.[1]
+      ?? await arxivPdfFilename(blob, id);
+    const file = URL.createObjectURL(blob);
+    // PDF.js reads the filename from the fragment, which is ignored when fetching the blob.
+    const namedFile = `${file}#${filename}`;
     const frame = document.createElement("iframe");
     frame.className = "pdfjs-reader";
     frame.title = title;
-    frame.src = `/assets/pdfjs/6.5.438/web/viewer.html?file=${encodeURIComponent(file)}#zoom=page-width`;
+    frame.src = `/assets/pdfjs/6.5.438/web/viewer.html?file=${encodeURIComponent(namedFile)}#zoom=page-width`;
     status.replaceWith(frame);
     window.addEventListener("pagehide", event => {
       if (!event.persisted) URL.revokeObjectURL(file);
@@ -78,6 +84,17 @@ async function showPdfJs(url: string, title: string) {
   } catch {
     status.textContent = "The PDF could not be loaded. Use Open PDF below.";
   }
+}
+
+async function arxivPdfFilename(blob: Blob, requestedId: string) {
+  let versionedId = requestedId;
+  if (!/v\d+$/i.test(requestedId)) {
+    // arXiv's GenPDF includes its versioned identifier in the opening PDF metadata.
+    const prefix = await blob.slice(0, 65536).text();
+    const match = /\/arXivID\s*\(https?:\/\/arxiv\.org\/abs\/([^()\s]+)v([1-9]\d*)\)/i.exec(prefix);
+    if (match?.[1] === requestedId) versionedId += `v${match[2]}`;
+  }
+  return `${versionedId.replace("/", "-")}.pdf`;
 }
 
 async function loadArticle(url: string) {
