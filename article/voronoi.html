@@ -365,9 +365,8 @@
           </li>
           <li>
             Choose <strong>Metric</strong> (L₂ / L₁ / L∞) and <strong>Topology</strong>
-            (plane, torus, cylinder, Möbius, Klein) independently. Greyed options are
-            not available for the current other axis. L∞ ties can break to the
-            smallest-index site via the checkbox.
+            (plane, torus, cylinder, Möbius, Klein) independently. L₁ and L∞ ties
+            can break to the smallest-index site via the checkbox.
           </li>
           <li>
             <strong>Edges</strong> radio row: <em>Hidden</em>,
@@ -376,9 +375,9 @@
             Chebyshev, Manhattan, and some periodic modes).
           </li>
           <li>
-            This visualization uses exact rational arithmetic
-            (<code>Rational&lt;BigInt&gt;</code>) for every clipping and bisector
-            computation, so cell vertices are mathematically exact rationals
+            This visualization uses exact rational arithmetic for every
+            clipping and bisector computation (128-bit integers where they are
+            large enough, <code>BigInt</code> otherwise), so cell vertices are mathematically exact rationals
             with no floating-point quantization. The exact numerator/denominator
             pairs are also exposed via the WASM API
             (<code>voronoiGetCellBoundariesExact</code>).

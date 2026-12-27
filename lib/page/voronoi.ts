@@ -24,7 +24,7 @@ import {
     type VoronoiMetric,
     type VoronoiTopology,
 } from "../tsl/wasm/ts/wasm_api_voronoi";
-type RgbColor = { r: number; g: number; b: number };
+import { getColor, recolorSites, rgbToCss } from "../voronoi/site_colors";
 
 // Canvas setup
 const canvas = document.getElementById("voronoi-canvas") as HTMLCanvasElement;
@@ -56,30 +56,8 @@ let voronoiMetric: VoronoiMetric = "l2";
 let voronoiTopology: VoronoiTopology = "plane";
 let chebyshevTieBreak = false;
 
-const SUPPORTED = new Set<string>([
-    "l2:plane",
-    "l2:torus",
-    "l2:cylinder",
-    "l2:mobius",
-    "l2:klein",
-    "l1:plane",
-    "l1:torus",
-    "l1:cylinder",
-    "l1:mobius",
-    "l1:klein",
-    "linf:plane",
-    "linf:torus",
-    "linf:cylinder",
-    "linf:mobius",
-    "linf:klein",
-]);
-
 function pairKey(metric: VoronoiMetric, topology: VoronoiTopology): string {
     return `${metric}:${topology}`;
-}
-
-function isPairSupported(metric: VoronoiMetric, topology: VoronoiTopology): boolean {
-    return SUPPORTED.has(pairKey(metric, topology));
 }
 
 function activeCacheKey(): string {
@@ -93,32 +71,6 @@ const CANVAS_HEIGHT = 600;
 /** Radius of each seed marker (pixels), drawn on top after fills and edges. */
 const SEED_POINT_RADIUS = 5;
 
-const colors: RgbColor[] = [
-    { r: 181, g: 137, b: 0 },
-    { r: 203, g: 75, b: 22 },
-    { r: 220, g: 50, b: 47 },
-    { r: 211, g: 54, b: 130 },
-    { r: 108, g: 113, b: 196 },
-    { r: 38, g: 139, b: 210 },
-    { r: 42, g: 161, b: 152 },
-    { r: 133, g: 153, b: 0 },
-    { r: 147, g: 161, b: 161 },
-    { r: 101, g: 123, b: 131 },
-    { r: 88, g: 110, b: 117 },
-    { r: 7, g: 54, b: 66 },
-    { r: 238, g: 232, b: 213 },
-    { r: 253, g: 246, b: 227 },
-    { r: 194, g: 210, b: 212 },
-    { r: 225, g: 232, b: 214 },
-    { r: 217, g: 196, b: 166 },
-    { r: 239, g: 210, b: 136 },
-    { r: 214, g: 181, b: 133 },
-    { r: 203, g: 158, b: 123 },
-    { r: 190, g: 174, b: 212 },
-    { r: 190, g: 203, b: 210 },
-    { r: 181, g: 191, b: 175 },
-    { r: 208, g: 216, b: 184 },
-];
 let nextSiteId = 1;
 let siteIds: number[] = [];
 let sitePoints: VoronoiPoint[] = [];
@@ -165,56 +117,6 @@ function invalidateGeometryCache(): void {
     nativeComputedCacheKey = null;
 }
 
-function hslToRgb(h: number, s: number, l: number): RgbColor {
-    const hue = ((h % 360) + 360) % 360;
-    const sat = s / 100;
-    const light = l / 100;
-
-    const chroma = (1 - Math.abs(2 * light - 1)) * sat;
-    const x = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
-    const match = light - chroma / 2;
-
-    let r1 = 0;
-    let g1 = 0;
-    let b1 = 0;
-
-    switch (Math.floor(hue / 60)) {
-        case 0:
-            r1 = chroma;
-            g1 = x;
-            break;
-        case 1:
-            r1 = x;
-            g1 = chroma;
-            break;
-        case 2:
-            g1 = chroma;
-            b1 = x;
-            break;
-        case 3:
-            g1 = x;
-            b1 = chroma;
-            break;
-        case 4:
-            r1 = x;
-            b1 = chroma;
-            break;
-        default:
-            r1 = chroma;
-            b1 = x;
-    }
-
-    return {
-        r: Math.round((r1 + match) * 255),
-        g: Math.round((g1 + match) * 255),
-        b: Math.round((b1 + match) * 255),
-    };
-}
-
-function getColor(idx: number): RgbColor {
-    return colors[idx % colors.length];
-}
-
 function resetSiteState(): void {
     siteIds = [];
     sitePoints = [];
@@ -224,10 +126,6 @@ function resetSiteState(): void {
     latestCellPaths = [];
     latestInternalCellPaths = [];
     invalidateGeometryCache();
-}
-
-function rgbToCss(color: RgbColor): string {
-    return `rgb(${color.r} ${color.g} ${color.b})`;
 }
 
 function countBoundaryLoops(boundaries: VoronoiCellBoundary[]): number {
@@ -476,72 +374,6 @@ function removePoint(idx: number): void {
     invalidateGeometryCache();
 }
 
-function recolorSites(adjacency: Map<number, Set<number>>): void {
-    const previousColors = new Map(siteColors);
-    siteColors = new Map<number, number>();
-
-    for (const id of siteIds) {
-        const usedColors = new Set<number>();
-        const neighbors = adjacency.get(id);
-        if (neighbors) {
-            for (const neighborId of neighbors) {
-                const neighborColor = siteColors.get(neighborId);
-                if (neighborColor !== undefined) {
-                    usedColors.add(neighborColor);
-                }
-            }
-        }
-
-        const preferredColor = previousColors.get(id);
-        if (preferredColor !== undefined && !usedColors.has(preferredColor)) {
-            siteColors.set(id, preferredColor);
-            continue;
-        }
-
-        let chosenColor = 0;
-        while (usedColors.has(chosenColor)) {
-            chosenColor++;
-        }
-        siteColors.set(id, chosenColor);
-    }
-
-    // Resolve any remaining conflicts deterministically with a few refinement passes.
-    for (let pass = 0; pass < 3; pass++) {
-        let changed = false;
-        for (const id of siteIds) {
-            const neighbors = adjacency.get(id);
-            if (!neighbors) {
-                continue;
-            }
-
-            const usedColors = new Set<number>();
-            for (const neighborId of neighbors) {
-                const neighborColor = siteColors.get(neighborId);
-                if (neighborColor !== undefined) {
-                    usedColors.add(neighborColor);
-                }
-            }
-
-            const currentColor = siteColors.get(id);
-            if (currentColor !== undefined && !usedColors.has(currentColor)) {
-                continue;
-            }
-
-            let chosenColor = 0;
-            while (usedColors.has(chosenColor)) {
-                chosenColor++;
-            }
-            if (currentColor !== chosenColor) {
-                siteColors.set(id, chosenColor);
-                changed = true;
-            }
-        }
-        if (!changed) {
-            break;
-        }
-    }
-}
-
 function buildGeometry(
     metric: VoronoiMetric,
     topology: VoronoiTopology,
@@ -587,11 +419,7 @@ function buildGeometry(
 
     const adjacency = voronoiGetNeighbors(siteIds);
 
-    const savedColors = siteColors;
-    siteColors = new Map(previousColors);
-    recolorSites(adjacency);
-    const recolored = new Map(siteColors);
-    siteColors = savedColors;
+    const recolored = recolorSites(siteIds, adjacency, previousColors);
 
     let exactBoundaries: VoronoiCellBoundaryExact[] | undefined;
     if (isVoronoiDebugMode()) {
@@ -665,15 +493,11 @@ function ensureActiveInternalBoundaries(): void {
 function refreshGeometry(): void {
     const key = activeCacheKey();
     if (!geometryByCacheKey[key]) {
-        const prevKey = Object.keys(geometryByCacheKey)[0];
-        const previousColors = new Map(
-            (prevKey ? geometryByCacheKey[prevKey] : emptyGeometry()).siteColors,
-        );
         const t0 =
             typeof performance !== "undefined" && typeof performance.now === "function"
                 ? performance.now()
                 : 0;
-        geometryByCacheKey[key] = buildGeometry(voronoiMetric, voronoiTopology, previousColors);
+        geometryByCacheKey[key] = buildGeometry(voronoiMetric, voronoiTopology, siteColors);
         if (isVoronoiDebugMode() && t0 !== 0) {
             const elapsed = performance.now() - t0;
             console.debug(
@@ -1121,32 +945,11 @@ function readTopologyFromRadios(): VoronoiTopology {
     return "plane";
 }
 
-function setMetricRadio(metric: VoronoiMetric): void {
-    for (const radio of metricRadios) {
-        radio.checked = radio.value === metric;
-    }
-}
-
-function setTopologyRadio(topology: VoronoiTopology): void {
-    for (const radio of topologyRadios) {
-        radio.checked = radio.value === topology;
-    }
-}
-
 function refreshControlAvailability(): void {
-    for (const radio of metricRadios) {
-        const m = radio.value as VoronoiMetric;
-        radio.disabled = !isPairSupported(m, voronoiTopology);
-    }
-    for (const radio of topologyRadios) {
-        const t = radio.value as VoronoiTopology;
-        radio.disabled = !isPairSupported(voronoiMetric, t);
-    }
     if (chebyshevTieCheckbox) {
         const tieMetric =
             voronoiMetric === "linf" || voronoiMetric === "l1";
-        chebyshevTieCheckbox.disabled =
-            !tieMetric || !isPairSupported(voronoiMetric, voronoiTopology);
+        chebyshevTieCheckbox.disabled = !tieMetric;
     }
     if (modeStatusElem) {
         modeStatusElem.textContent = modeLabel();
@@ -1154,14 +957,8 @@ function refreshControlAvailability(): void {
 }
 
 function applyModeFromControls(): void {
-    let metric = readMetricFromRadios();
-    let topology = readTopologyFromRadios();
-    if (!isPairSupported(metric, topology)) {
-        metric = "l2";
-        setMetricRadio("l2");
-    }
-    voronoiMetric = metric;
-    voronoiTopology = topology;
+    voronoiMetric = readMetricFromRadios();
+    voronoiTopology = readTopologyFromRadios();
     chebyshevTieBreak = chebyshevTieCheckbox?.checked ?? false;
     refreshControlAvailability();
 }
