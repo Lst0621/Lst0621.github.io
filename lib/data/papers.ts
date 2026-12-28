@@ -4,6 +4,8 @@ export interface Paper {
   slug?: string;
   year?: number;
   journal?: string;
+  /** Search and link-preview text. Defaults to a sentence built from the other fields. */
+  description?: string;
   links?: Record<string, string>;
   /**
    * Commit of the GitHub repository in the Lean link. Pins its lean_links.json, which maps
@@ -31,6 +33,27 @@ export const papers: Paper[] = [
 
 export function arxivId(url: string) {
   return url.match(/^https?:\/\/arxiv\.org\/abs\/([^?#]+?)(?:\/)?(?:[?#]|$)/i)?.[1];
+}
+
+export function paperSlug(paper: Paper) {
+  return paper.slug ?? paper.title.toLowerCase().normalize("NFKD")
+    .replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Reader formats generated on this site: those of an arXiv paper without a link of its own. */
+export function readerFormats(paper: Paper) {
+  if (!arxivId(paper.links?.arXiv ?? "")) return [];
+  return ["html", "pdf"].filter(format => !paper.links?.[format.toUpperCase()]);
+}
+
+export function readerPath(paper: Paper, format: string) {
+  return `/papers/${paperSlug(paper)}/${format}/`;
+}
+
+/** The reader page search engines should index: HTML if there is one, otherwise PDF. */
+export function mainReaderPath(paper: Paper) {
+  const [format] = readerFormats(paper);
+  return format && readerPath(paper, format);
 }
 
 export function leanLinksUrl(paper: Paper) {

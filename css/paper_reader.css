@@ -68,7 +68,8 @@ main:has(> #viewer-switch:not([hidden])) {
   gap: .75rem 1rem;
   align-items: start;
 }
-main:has(> #viewer-switch:not([hidden])) > h1 { margin: 0; overflow-wrap: anywhere; }
+#paper-header p { margin: 0 0 1rem; }
+main:has(> #viewer-switch:not([hidden])) #paper-header > * { margin: 0; overflow-wrap: anywhere; }
 #viewer-switch { grid-column: 2; justify-self: end; text-align: right; }
 #viewer-switch ~ * { grid-column: 1 / -1; }
 object, .pdfjs-reader { display: block; border: 0; width: 100%; height: 95vh; height: 95svh; }

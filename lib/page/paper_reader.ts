@@ -4,6 +4,7 @@ import { addLeanLinks, loadLeanMap } from "../data/lean_links";
 const params = new URLSearchParams(location.search);
 const reader = document.body.dataset;
 const id = reader.arxivId ?? params.get("id") ?? "";
+const header = document.querySelector<HTMLElement>("#paper-header")!;
 const heading = document.querySelector<HTMLHeadingElement>("#paper-title")!;
 const openPdf = document.querySelector<HTMLAnchorElement>("#open-pdf")!;
 
@@ -22,9 +23,13 @@ if (/^(?:\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})(?:v[1-9]\d*)?$/i.test(id)) {
     source.href = `https://arxiv.org/html/${id}`;
     source.textContent = "Read on arXiv";
     openPdf.after(source);
-    heading.textContent = "Loading paper…";
-    loadArticle(source).catch(() => {
-      heading.textContent = "The HTML edition could not be loaded. Use Open PDF below.";
+    // The title and authors stay visible until the article, which has its own, replaces them.
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "Loading paper…";
+    header.after(status);
+    loadArticle(source, status).catch(() => {
+      status.textContent = "The HTML edition could not be loaded. Use Open PDF below.";
     });
   } else if (configurePdfViewer() === "native") {
     const pdf = document.createElement("object");
@@ -99,7 +104,7 @@ async function arxivPdfFilename(blob: Blob, requestedId: string) {
   return `${versionedId.replace("/", "-")}.pdf`;
 }
 
-async function loadArticle(source: HTMLAnchorElement) {
+async function loadArticle(source: HTMLAnchorElement, status: HTMLElement) {
   const lean = await loadLeanMap(id);
   // Element IDs change between versions, so show the version that was mapped.
   if (lean) source.href = `https://arxiv.org/html/${lean.paper}`;
@@ -138,7 +143,8 @@ async function loadArticle(source: HTMLAnchorElement) {
   }
   content.querySelectorAll<MathMLElement>("math").forEach(scaleMath);
   document.title = `${content.querySelector("h1")?.textContent || `arXiv:${id}`} | Haojun Lu`;
-  heading.replaceWith(content);
+  header.replaceWith(content);
+  status.remove();
   addContents(content);
   if (lean) addLeanLinks(content, lean);
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
