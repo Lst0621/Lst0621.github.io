@@ -37,7 +37,7 @@ export const sections: Section[] = [
       { name: "Water Sort (C++/WASM)", url: "article/water_sort.html" },
       { name: "Bubble Chain (Canvas)", url: "article/bubble_chain.html" },
       { name: "Partition Conjugate (C++/WASM)", url: "article/partition_conjugate.html" },
-      { name: "Graph Metric Dimension", url: "article/graph_demo.html" },
+      { name: "Graph Metric Dimension and pdim Calculator", url: "article/graph_demo.html" },
       { name: "Tree Metric Dimension", url: "article/tree_viz.html" },
       { name: "Chess Board Puzzle (C++/WASM)", url: "article/chess_board.html" },
       { name: "Pocket Cube (C++/WASM)", url: "article/pocket_cube.html" },
